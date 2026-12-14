@@ -49,8 +49,8 @@ npm run test:servers                  # the four backends' test suites
 ```
 
 CI ([.github/workflows/node.js.yml](.github/workflows/node.js.yml)) runs all of these on every
-push/PR to `main`. The `frontend` job covers build plus web-app and ui-library tests on Node 18.x
-and 20.x. The `backends` job runs `npm run test:servers` with Python, PHP and Java set up. A PR
+push/PR to `main`. The `frontend` job covers build plus web-app and ui-library tests on Node 22.x
+and 24.x. The `backends` job runs `npm run test:servers` with Python, PHP and Java set up. A PR
 that fails any leg won't merge.
 
 ## Touching a backend

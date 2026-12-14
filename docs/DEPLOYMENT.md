@@ -184,6 +184,6 @@ single-file database:
 ## 7. CI
 
 [.github/workflows/node.js.yml](../.github/workflows/node.js.yml) runs `npm ci`, `npm run build`,
-and `npm test` on Node 18.x and 20.x for every push/PR to `main`. It verifies the build and test
+and `npm test` on Node 22.x and 24.x for every push/PR to `main`. It verifies the build and test
 suite pass — it does not deploy anywhere; wire up your own deploy step (e.g., an additional
 workflow that rsyncs `web-app/build` and restarts the backend service) if you want push-to-deploy.

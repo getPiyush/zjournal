@@ -10,12 +10,12 @@
     "build:storybook": "storybook build -o storybook-static",
     "test": "jest",
     "test-storybook": "test-storybook",
-    "mfe:start": "webpack serve --config webpack.config.js --mode development",
-    "mfe:start:host": "webpack serve --config webpack.config.js --mode development --host 0.0.0.0",
-    "mfe:build": "webpack build --config webpack.config.js --mode production"
+    "mfe:start": "webpack-cli serve --config webpack.config.js --mode development",
+    "mfe:start:host": "webpack-cli serve --config webpack.config.js --mode development --host 0.0.0.0",
+    "mfe:build": "webpack-cli build --config webpack.config.js --mode production"
   },
   "dependencies": {
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "html-react-parser": "^5.1.18",
     "styled-components": "^6.5.1"
   },
@@ -54,12 +54,12 @@
     "react": "^18.3.1",
     "react-docgen": "^8.0.3",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.21.2",
+    "react-router-dom": "^7.18.7",
     "ts-dedent": "^2.3.0",
     "typescript": "^5.4.5",
     "webpack": "^5.109.2",
-    "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.2",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.2.1",
     "webpack-virtual-modules": "^0.6.2"
   }
 }
