@@ -40,7 +40,7 @@ npm run dev
 | Journal Admin | http://localhost:80/admin/ |
 | API server | http://localhost:8080/ |
 
-> The dev server runs on port 80 (`cross-env PORT=80 react-scripts start` in `web-app/package.json`), so on macOS/Linux you may need to grant permission to bind to it, or change `PORT` if you'd rather use something like 3000. The `:host` variants (see below) sidestep this by defaulting `web-app` to port 3000 instead of 80, since privileged ports need elevated permissions to bind on any interface, not just `0.0.0.0`.
+> The dev server runs on port 80 (`vite --port 80` in `web-app/package.json`), so on macOS/Linux you may need to grant permission to bind to it, or change `PORT` if you'd rather use something like 3000. The `:host` variants (see below) sidestep this by defaulting `web-app` to port 3000 instead of 80, since privileged ports need elevated permissions to bind on any interface, not just `0.0.0.0`.
 
 ## Project structure
 

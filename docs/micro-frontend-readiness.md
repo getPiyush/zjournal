@@ -1,5 +1,9 @@
 # Making `@zjournal/ui-library` a Micro-Frontend — Analysis
 
+> **Update (December 2026):** `web-app` has since moved off Create React App to Vite, so step 1 of the
+> phased plan below is done and the "CRA host" blocker no longer applies. The rest of this analysis
+> describes the setup as it was when written.
+
 ## 1. What it is today
 
 `ui-library` is **not** a micro-frontend — it's a shared component library consumed at **build time**:
