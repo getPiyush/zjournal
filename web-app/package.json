@@ -13,32 +13,35 @@
     "crypto-js": "4.2.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.21.2",
-    "react-scripts": "5.0.1"
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
+    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-react": "^7.29.7",
+    "@babel/preset-typescript": "^7.29.7",
     "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.2",
     "@types/crypto-js": "^4.2.2",
-    "@types/jest": "^29.5.14",
-    "@types/node": "^20.14.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "cross-env": "^7.0.3",
-    "typescript": "^4.9.5"
+    "@vitejs/plugin-react": "^6.3.1",
+    "babel-jest": "^30.5.2",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "whatwg-fetch": "^3.6.20"
   },
   "scripts": {
-    "start": "cross-env PORT=80 react-scripts start",
-    "start:host": "cross-env HOST=0.0.0.0 PORT=3000 react-scripts start",
+    "start": "vite --port 80 --strictPort",
+    "start:host": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "prodrun": "cd build && node server.js",
-    "build": "react-scripts build",
-    "test": "react-scripts test --env=jsdom",
-    "eject": "react-scripts eject"
-  },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
-  ]
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "jest"
+  }
 }

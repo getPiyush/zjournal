@@ -25,7 +25,7 @@ Built with React 18 + TypeScript, structured as an npm workspaces monorepo, and 
 
 ## Quick start
 
-Requires Node.js 18.x or 20.x (see [.github/workflows/node.js.yml](.github/workflows/node.js.yml)).
+Requires Node.js 22.15 or newer (CI tests 22.x and 24.x) (see [.github/workflows/node.js.yml](.github/workflows/node.js.yml)).
 
 ```sh
 npm install
@@ -40,7 +40,7 @@ npm run dev
 | Journal Admin | http://localhost:80/admin/ |
 | API server | http://localhost:8080/ |
 
-> The dev server runs on port 80 (`cross-env PORT=80 react-scripts start` in `web-app/package.json`), so on macOS/Linux you may need to grant permission to bind to it, or change `PORT` if you'd rather use something like 3000. The `:host` variants (see below) sidestep this by defaulting `web-app` to port 3000 instead of 80, since privileged ports need elevated permissions to bind on any interface, not just `0.0.0.0`.
+> The dev server runs on port 80 (`vite --port 80` in `web-app/package.json`), so on macOS/Linux you may need to grant permission to bind to it, or change `PORT` if you'd rather use something like 3000. The `:host` variants (see below) sidestep this by defaulting `web-app` to port 3000 instead of 80, since privileged ports need elevated permissions to bind on any interface, not just `0.0.0.0`.
 
 ## Project structure
 
@@ -248,7 +248,7 @@ All four read/write the same `db.json` shape and speak the same encrypted envelo
 - `web-app` and `ui-library` both use Jest + React Testing Library; most components ship with a co-located `*.test.tsx`.
 - Run everything: `npm test` (root, `web-app` only) or `cd ui-library && npm test`.
 - `ui-library` has Storybook stories (`*.stories.tsx`) for nearly every component — `cd ui-library && npm run storybook` to browse and develop components in isolation, independent of `web-app`.
-- CI ([.github/workflows/node.js.yml](.github/workflows/node.js.yml)) runs `npm ci`, `npm run build`, and `npm test` on Node 18.x and 20.x for every push/PR to `main`.
+- CI ([.github/workflows/node.js.yml](.github/workflows/node.js.yml)) runs `npm ci`, `npm run build`, and `npm test` on Node 22.x and 24.x for every push/PR to `main`.
 
 ## Building for production
 

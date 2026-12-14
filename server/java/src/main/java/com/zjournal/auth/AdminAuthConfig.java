@@ -1,6 +1,6 @@
 package com.zjournal.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.zjournal.config.AppProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -9,8 +9,8 @@ see the root [README.md](../README.md); for "how do I deploy this," see
 ```mermaid
 flowchart LR
     subgraph Frontends
-        WA["web-app<br/>(React, CRA)<br/>public site + admin"]
-        PK["patrikaz<br/>(React, CRA)<br/>public reader only"]
+        WA["web-app<br/>(React, Vite)<br/>public site + admin"]
+        PK["patrikaz<br/>(React, webpack)<br/>public reader only"]
     end
 
     UL["ui-library<br/>(@zjournal/ui-library)<br/>shared components"]

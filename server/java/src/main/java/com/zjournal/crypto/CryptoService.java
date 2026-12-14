@@ -1,6 +1,6 @@
 package com.zjournal.crypto;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.zjournal.config.AppProperties;
 import org.springframework.stereotype.Service;
 

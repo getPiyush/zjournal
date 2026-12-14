@@ -1,6 +1,6 @@
 package com.zjournal.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.zjournal.web.ArticleController;
 import com.zjournal.web.ContactController;
 import com.zjournal.web.JournalController;

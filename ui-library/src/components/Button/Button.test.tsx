@@ -7,7 +7,7 @@ describe("Button", () => {
   test("renders its children and defaults to the primary variant", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
-    expect(button).toHaveStyle({ background: "#0366d6", color: "white" });
+    expect(button).toHaveStyle({ background: "#0366d6", color: "#ffffff" });
   });
 
   test("applies the secondary variant style", () => {

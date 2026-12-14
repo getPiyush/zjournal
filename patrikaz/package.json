@@ -14,8 +14,8 @@
     "start:php:host": "npm run start:server -- php --host",
     "start:java:host": "npm run start:server -- java --host",
     "start:python:host": "npm run start:server -- python --host",
-    "serve": "webpack serve --config webpack.config.js --mode development",
-    "serve:host": "webpack serve --config webpack.config.js --mode development --host 0.0.0.0",
+    "serve": "webpack-cli serve --config webpack.config.js --mode development",
+    "serve:host": "webpack-cli serve --config webpack.config.js --mode development --host 0.0.0.0",
     "mfe:start": "cd ../ui-library && npm run mfe:start",
     "mfe:start:host": "cd ../ui-library && npm run mfe:start:host",
     "server:dev": "cd ../server/node && node server.js -w --development",
@@ -30,14 +30,14 @@
     "server:python:dev:host": "cd ../server/python && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload",
     "analytics:dev": "npm run dev --prefix ../analytics",
     "analytics:dev:host": "npm run dev:host --prefix ../analytics",
-    "build": "webpack build --config webpack.config.js --mode production",
+    "build": "webpack-cli build --config webpack.config.js --mode production",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "crypto-js": "4.2.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.21.2"
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.7",
@@ -47,15 +47,18 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "babel-loader": "^9.2.1",
-    "concurrently": "^9.2.4",
-    "copy-webpack-plugin": "^12.0.2",
+    "concurrently": "^9.2.5",
+    "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^6.11.0",
     "dotenv": "^16.4.5",
     "html-webpack-plugin": "^5.6.0",
     "style-loader": "^3.3.4",
     "typescript": "^5.4.5",
     "webpack": "^5.109.2",
-    "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.2"
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.2.1"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

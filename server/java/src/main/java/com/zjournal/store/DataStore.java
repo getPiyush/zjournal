@@ -1,7 +1,8 @@
 package com.zjournal.store;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.zjournal.config.AppProperties;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -9,7 +10,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -119,9 +119,11 @@ public class DataStore {
         }
         try {
             objectMapper.writerWithDefaultPrettyPrinter().writeValue(dbFilePath.toFile(), root);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
+            // Jackson 3 reports write failures (I/O included) as unchecked JacksonException.
+            // Keep the data marked dirty so the next scheduled flush retries.
             dirty.set(true);
-            throw new UncheckedIOException("Failed to persist " + dbFilePath, e);
+            throw new IllegalStateException("Failed to persist " + dbFilePath, e);
         }
     }
 

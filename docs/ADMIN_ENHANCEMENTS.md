@@ -156,7 +156,7 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
 - ✅ **CI couldn't build.** The workflow built web-app, which imports ui-library's uncommitted
   `dist/`, without building ui-library first, and it only ran web-app's tests. Root
   `npm run build` now builds ui-library first. The workflow has a `frontend` job (build, web-app
-  and ui-library tests on Node 18/20) and a `backends` job (`npm run test:servers` with Python,
+  and ui-library tests on Node 22/24) and a `backends` job (`npm run test:servers` with Python,
   PHP and Java set up).
 - ⬜ **Test a real sign-in.** Create the Google OAuth client and go through the admin flows in a
   browser: sign in, save, mark for deletion, purge/restore, template save, sign out. So far auth
