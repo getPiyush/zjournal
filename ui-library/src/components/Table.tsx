@@ -14,7 +14,7 @@ export const Table = ({ tableData }: TableProps) => {
       key={"table_div_key_" + tableData.componentId}
       id={`table_${getUid()}`}
     >
-      <table className="table" key={"table_comp_key0_" + tableData.componentId}>
+      <table className="mb-4 w-full align-top [&_td]:border-b [&_td]:p-2 [&_th]:border-b [&_th]:border-b-current [&_th]:p-2" key={"table_comp_key0_" + tableData.componentId}>
         {tableData.numbered && (
           <thead>
             <tr key={"table_thead_tr_key0_" + tableData.componentId}>

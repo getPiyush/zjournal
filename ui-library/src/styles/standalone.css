@@ -1,0 +1,6 @@
+/*
+ * Prebuilt stylesheet for apps that don't run Tailwind themselves: `npm run build` compiles this to
+ * dist/ui-library.css, with every class the library's components use.
+ */
+@import "tailwindcss";
+@import "./theme.css";

@@ -150,9 +150,8 @@ describe("populateComponentFromCode", () => {
 
   test("renders a placeholder for a non-heading code", () => {
     render(populateComponentFromCode("paragraph", "Test Inner text"));
-    expect(screen.getByTestId("output-element").innerHTML).toContain(
-      "paragraph"
-    );
+    expect(screen.getByTestId("output-element")).toHaveTextContent("Paragraph");
+    expect(screen.getByTestId("output-element").querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
   test("falls back to the raw code for an unknown type", () => {

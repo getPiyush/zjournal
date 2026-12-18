@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { EditArea } from "./ArticleEditor.styles";
-import { EditorActionColStart, EditorActionColEnd, PaddingLR8, TopActionBox } from "../../styles/shared";
+import { Camera, CirclePlus, RotateCw } from "lucide-react";
+
+import { Button } from "../../ui/button";
+import { Badge, Check, Input } from "../../ui/elements";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/overlays";
 
 import { ArticleT, ComponentObject } from "../../Types";
 
@@ -58,17 +61,7 @@ export default function ArticleEditor({
   }, [article, content]);
   const [editComponent, setEditcomponent] = useState<ComponentObject | null>(null);
 
-  const onElementDropdownSelect = (
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    const target: any = event.currentTarget;
-    const componentCode = target.getAttribute("component-code");
-    setSelectedElement(componentCode);
-  };
-
-  const onCategorySelect = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const target: any = event.currentTarget;
-    const category = target.innerText;
+  const onCategorySelect = (category: string) => {
     setArticle({ ...article, categryId: category });
   };
 
@@ -80,7 +73,6 @@ export default function ArticleEditor({
 
     setEditcomponent(newEditComponent);
     setEditMode(true);
-    showHdeOffCanvas(true);
   };
 
   const onPreviewClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -94,9 +86,8 @@ export default function ArticleEditor({
     setContent([]);
   };
 
-  const onEditCancel = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const onEditCancel = () => {
     setEditMode(false);
-    showHdeOffCanvas(false);
   };
 
   const onEditUpdate = (editComponent: ComponentObject) => {
@@ -109,7 +100,6 @@ export default function ArticleEditor({
     );
     setContent(updatedComponents);
     setArticle({ ...article, content: updatedComponents });
-    showHdeOffCanvas(false);
   };
 
   const onDelete = (editComponent: ComponentObject) => {
@@ -120,7 +110,6 @@ export default function ArticleEditor({
     );
     setContent(updatedComponents);
     setArticle({ ...article, content: updatedComponents });
-    showHdeOffCanvas(false);
   };
 
   const onReorder = (
@@ -169,179 +158,107 @@ export default function ArticleEditor({
   
 
 
-  const showHdeOffCanvas = (flag: boolean) => {
-    const myOffcanvas = document.getElementById("offcanvasRight");
-    if (!myOffcanvas) return;
-    const bsOffcanvas = new globalThis.bootstrap.Offcanvas(myOffcanvas);
-    if (flag) {
-      bsOffcanvas.show();
-    } else {
-      bsOffcanvas.hide();
-    }
-    myOffcanvas.addEventListener("hidden.bs.offcanvas", function () {
-      setEditMode(false);
-    });
-  };
-
   return (
     <React.Fragment>
-      <div className="row">
-        <div className="col">
-          <TopActionBox>
-            <span>
-              {article.origin === "local" ? "Creating New" : "Updating"} Article
-              {article.id !== "" && (
-                <span className="badge bg-secondary ms-2" title="Article id">
-                  id : {article.id}
-                </span>
-              )}
-            </span>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={onPreviewClick}
-              disabled={article.title === "" || article.content.length === 0}
-            >
-              <i className="bi bi-camera-fill"></i>&nbsp;&nbsp;Preview
-            </button>
-            <ConfirmationButton
-              buttonText="Reset"
-              confirmationClick={onResetClick}
-              confirmationMessage="Are you sure want to reset?"
-              iconComp={<i className="bi bi-arrow-clockwise" />}
-              disabled={article.title === "" || article.content.length === 0}
-            />
-          </TopActionBox>
-          <hr />
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <span>
+          {article.origin === "local" ? "Creating New" : "Updating"} Article
+          {article.id !== "" && (
+            <Badge variant="secondary" className="ml-2" title="Article id">
+              id : {article.id}
+            </Badge>
+          )}
+        </span>
+        <Button size="sm" onClick={onPreviewClick} disabled={article.title === "" || article.content.length === 0}>
+          <Camera aria-hidden="true" className="size-4" />
+          Preview
+        </Button>
+        <ConfirmationButton
+          buttonText="Reset"
+          confirmationClick={onResetClick}
+          confirmationMessage="Are you sure want to reset?"
+          iconComp={<RotateCw aria-hidden="true" className="size-4" />}
+          disabled={article.title === "" || article.content.length === 0}
+        />
       </div>
-      <div className="row">
-        <div className="col">
-          <input
-            type="text"
-            className="form-control article-title-input"
-            id="Article Title"
-            placeholder="This is a sample title"
-            value={article.title}
-            onChange={titleChanged}
-            title="Article Title"
-            required
-          />
-        </div>
-      </div>
-      <div className="row mt-2 mb-2">
-        <EditorActionColStart className="col">
-          <div className="dropdown" style={{ width: "100% !important" }}>
-            <button
-              className="btn btn-sm btn-outline-dark dropdown-toggle"
-              type="button"
-              id="dropdownMenuButton1"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              style={{ width: "100% !important" }}
-            >
-              Select component <b>{selectedElement}</b> for Article
-            </button>
-            <ul
-              className="dropdown-menu dropdown-preview"
-              aria-labelledby="dropdownMenuButton1"
-            >
-              {availableComponents?.map((componentCode, index) => {
-                return (
-                  <li
-                    key={`key_${index}_${componentCode.replace(
-                      /[^A-Z0-9]/gi,
-                      "_"
-                    )}`}
-                  >
-                    <a
-                      className={`dropdown-item ${
-                        componentCode === selectedElement ? "active" : ""
-                      }`}
-                      href="#"
-                      component-code={componentCode}
-                      onClick={onElementDropdownSelect}
-                    >
-                      {populateComponentFromCode(componentCode, sampleText)}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          <button
-            className="btn btn-primary btn-sm"
-            onClick={onAddElementClick}
-          >
-            <i className="bi bi-plus-circle-fill"></i>&nbsp;&nbsp;Add
-          </button>
-        </EditorActionColStart>
-        <EditorActionColEnd className="col">
-          <PaddingLR8 className="dropdown">
-            <button
-              className="btn btn-sm btn-outline-dark dropdown-toggle"
-              type="button"
-              id="categoryDropDown"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              {article.categryId}
-            </button>
-            <ul className="dropdown-menu" aria-labelledby="categoryDropDown">
-              {categories?.map((category, index) => (
-                <li
-                  key={`key_${index}_${category.replace(/[^A-Z0-9]/gi, "_")}`}
+      <hr />
+      <Input
+        type="text"
+        className="article-title-input text-2xl"
+        id="Article Title"
+        placeholder="This is a sample title"
+        value={article.title}
+        onChange={titleChanged}
+        title="Article Title"
+        required
+      />
+      <div className="my-2 flex flex-wrap items-center gap-2">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <span>
+                Select component <b>{selectedElement}</b> for Article
+              </span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="dropdown-preview">
+              {availableComponents?.map((componentCode, index) => (
+                <DropdownMenuItem
+                  key={`key_${index}_${componentCode.replace(/[^A-Z0-9]/gi, "_")}`}
+                  active={componentCode === selectedElement}
+                  onSelect={() => setSelectedElement(componentCode)}
                 >
-                  <a
-                    className={`dropdown-item ${
-                      category === article.categryId ? "active" : ""
-                    }`}
-                    href="#"
-                    onClick={onCategorySelect}
-                  >
-                    {category}
-                  </a>
-                </li>
+                  {populateComponentFromCode(componentCode, sampleText)}
+                </DropdownMenuItem>
               ))}
-            </ul>
-          </PaddingLR8>
-          <div className="form-check form-switch">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="publichedCheckSwitch"
-              checked={article.published}
-              onChange={publishStatusUpdated}
-            />
-            <label className="form-check-label" htmlFor="publichedCheckSwitch">
-              Published
-            </label>
-          </div>
-          <div className="form-check form-switch">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="deleteCheckSwitch"
-              checked={article.deleteFlag}
-              onChange={deleteStatusUpdated}
-            />
-            {/* Doesn't delete anything: saving puts the article on the admin's Purge list. */}
-            <label className="form-check-label" htmlFor="deleteCheckSwitch">
-              Marked for deletion
-            </label>
-          </div>
-        </EditorActionColEnd>
-      </div>
-      <div className="row">
-        <EditArea className="col">
-          <ArticleContainerEditor
-            componentClicked={onComponentClick}
-            containerJson={content}
-            onReorder={onReorder}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button size="sm" onClick={onAddElementClick}>
+            <CirclePlus aria-hidden="true" className="size-4" />
+            Add
+          </Button>
+        </div>
+        <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger aria-label="Category">{article.categryId}</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {categories?.map((category, index) => (
+                <DropdownMenuItem
+                  key={`key_${index}_${category.replace(/[^A-Z0-9]/gi, "_")}`}
+                  active={category === article.categryId}
+                  onSelect={() => onCategorySelect(category)}
+                >
+                  {category}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Check
+            switch
+            id="publichedCheckSwitch"
+            label="Published"
+            checked={article.published}
+            onChange={publishStatusUpdated}
           />
-        </EditArea>
+          {/* Doesn't delete anything: saving puts the article on the admin's Purge list. */}
+          <Check
+            switch
+            id="deleteCheckSwitch"
+            label="Marked for deletion"
+            checked={article.deleteFlag}
+            onChange={deleteStatusUpdated}
+          />
+        </div>
+      </div>
+      <div className="edit-area border border-[#26f126]">
+        <ArticleContainerEditor
+          componentClicked={onComponentClick}
+          containerJson={content}
+          onReorder={onReorder}
+        />
       </div>
 
       <SidePanelContainer
+        onOpenChange={(open) => !open && setEditMode(false)}
         pageContent={
           editMode && (
             <EditPrompt

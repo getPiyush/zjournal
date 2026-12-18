@@ -1,4 +1,5 @@
 import React from "react";
+import { FileImage, List as ListIcon, Pilcrow } from "lucide-react";
 import { parsex } from "../utils/parserUtil";
 
 import EditWrapper from "../components/editor/EditWrapper";
@@ -134,14 +135,14 @@ export const populateComponentFromCode =(code: string, text: string) => {
     case "IMAGE":
       comp = (
         <div data-testid="output-element">
-          Image <i className="bi bi-file-image"></i>
+          Image <FileImage aria-hidden="true" className="inline size-4" />
         </div>
       );
       break;
     case "PARAGRAPH":
       comp = (
         <div data-testid="output-element">
-          Paragraph <i className="bi bi-paragraph"></i>
+          Paragraph <Pilcrow aria-hidden="true" className="inline size-4" />
         </div>
       );
       break;
@@ -149,7 +150,7 @@ export const populateComponentFromCode =(code: string, text: string) => {
     case "LIST":
       comp = (
         <div data-testid="output-element">
-          List <i className="bi bi-card-list"></i>
+          List <ListIcon aria-hidden="true" className="inline size-4" />
         </div>
       );
       break;
@@ -230,9 +231,8 @@ const getComponentFromObject = (
           key={"key_" + obj.componentId}
           image={typeof obj.data === "string" ? obj.data : obj.data[0] || ""}
           category={category}
-          className="img-fluid"
           alt={obj.altText}
-          imageAs="img"
+          shape="natural"
         />
       );
       break;

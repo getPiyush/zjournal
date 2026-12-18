@@ -1,4 +1,5 @@
-import { ArticleViewer, SubHeader } from "./Article.styles";
+import { articleViewerClasses, subHeaderClasses } from "./Article.styles";
+import { Badge } from "../../ui/elements";
 
 import { parsex } from "../../utils/parserUtil";
 import { ArticleT } from "../../Types";
@@ -25,51 +26,34 @@ export default function Article({ article, status, disableTextSelect, onBrowseCa
   };
 
   return (
-    <ArticleViewer className="container">
+    <div className={articleViewerClasses()}>
       {article && article.title !== "" && !article.deleteFlag ? (
-        <ArticleViewer className="container" $disableTextSelect={disableTextSelect}>
-          <div className="row">
-            <div className="col">
-              {" "}
-              <h1>{parsex(article.title)}</h1>
+        <div className={articleViewerClasses(disableTextSelect)}>
+          <h1>{parsex(article.title)}</h1>
+          <div className={subHeaderClasses}>
+            <span>
+              By{" "}
+              <a href={`${basePath}/articles?authorId=${encodeURIComponent(article.author)}`}>
+                <b>{article.author}</b>
+              </a>{" "}
+              on {getDate(article.createdAt)}
+            </span>
+            <div>
+              <Badge variant="success">{article.categryId}</Badge>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              {" "}
-              <SubHeader>
-                <span>
-                  By{" "}
-                  <a href={`${basePath}/articles?authorId=${encodeURIComponent(article.author)}`}>
-                    <b>{article.author}</b>
-                  </a>{" "}
-                  on {getDate(article.createdAt)}
-                </span>
-                <div>
-                  <span className="badge bg-success">{article.categryId}</span>
-                </div>
-              </SubHeader>
-            </div>
-          </div>
-          <div className="row">
-            <div className="col">
-              {" "}
-              <ArticleContainer containerJson={article.content} category={article.categryId} />
-            </div>
-          </div>
+          <ArticleContainer containerJson={article.content} category={article.categryId} />
           {article.createdAt !== article.updatedAt && (
-            <div className="row">
-              <SubHeader className="col">
-                <i>
-                  Last Updated on <b>{getDate(article.updatedAt)}</b>
-                </i>
-              </SubHeader>
+            <div className={subHeaderClasses}>
+              <i>
+                Last Updated on <b>{getDate(article.updatedAt)}</b>
+              </i>
             </div>
           )}
-        </ArticleViewer>
+        </div>
       ) : (
         getNoArticle()
       )}
-    </ArticleViewer>
+    </div>
   );
 }

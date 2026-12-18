@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import { Button } from "../ui/button";
+
 type PageNotFoundProps = {
   onBrowseCategories?: () => void;
   basePath?: string;
@@ -11,10 +13,10 @@ export const PageNotFound = ({ onBrowseCategories, basePath = "/web" }: PageNotF
   };
 
   return (
-    <div className="px-4 py-5 my-5 text-center">
-      <h1 className="display-5 fw-bold">404 / Content not Found!</h1>
-      <div className="col-lg-6 mx-auto">
-        <p className="lead mb-4">
+    <div className="my-12 px-6 py-12 text-center">
+      <h1 className="text-[calc(1.425rem+2.1vw)] font-bold xl:text-[3rem]">404 / Content not Found!</h1>
+      <div className="mx-auto lg:w-1/2">
+        <p className="mb-6 text-xl font-light">
           It seems like you have hit a wrong article/page or the article is
           suspended permanently/temporarily.
           <br />
@@ -22,26 +24,16 @@ export const PageNotFound = ({ onBrowseCategories, basePath = "/web" }: PageNotF
           <br/>
           However you can goto another page or try one of below options.
         </p>
-        <div className="d-grid gap-2 d-sm-flex justify-content-sm-center">
-          <Link
-            type="button"
-            className="btn btn-primary btn-lg px-4"
-            aria-current="page"
-            to={`${basePath}/home`}
-          >
-            Go Home
-          </Link>
-          <button
-            role="button"
-            className="btn btn-outline-secondary btn-lg px-4"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#offcanvasRight"
-            aria-controls="offcanvasRight"
-            onClick={linkClicked}
-            button-flag="categories"
-          >
+        <div className="grid gap-2 sm:flex sm:justify-center">
+          <Button asChild size="lg" className="px-6">
+            <Link aria-current="page" to={`${basePath}/home`}>
+              Go Home
+            </Link>
+          </Button>
+          {/* Opens the host's categories panel. */}
+          <Button variant="outline-secondary" size="lg" className="px-6" onClick={linkClicked}>
             Browse Categories
-          </button>
+          </Button>
         </div>
       </div>
     </div>

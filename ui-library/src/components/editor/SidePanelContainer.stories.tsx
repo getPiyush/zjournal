@@ -13,15 +13,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: { pageContent: <div>Editor Panel</div> },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    expect(canvas.getByText("Editor Panel")).toBeInTheDocument();
+  // The panel renders into document.body, outside the story's canvas.
+  play: async () => {
+    const page = within(document.body);
+    expect(page.getByRole("dialog", { name: "Edit component" })).toHaveTextContent("Editor Panel");
   },
 };
 
 export const Empty: Story = {
   args: { pageContent: null },
-  play: async ({ canvasElement }) => {
-    expect(canvasElement.querySelector("#offcanvasRight")?.textContent).toBe("");
+  play: async () => {
+    expect(within(document.body).queryByRole("dialog")).toBeNull();
   },
 };

@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("../../datastore/actions/ContactActions", () => ({
   getContactsDB: jest.fn(),
@@ -20,7 +21,7 @@ describe("admin Contacts", () => {
     expect(screen.getByRole("heading", { name: /1 Total/ })).toBeInTheDocument();
   });
 
-  test("shows a visitor's comment as plain text, never as HTML", () => {
+  test("shows a visitor's comment as plain text, never as HTML", async () => {
     const comment = '<img src="x" onerror="alert(1)"><b>hi</b>\nsecond line';
     (getContactsDB as jest.Mock).mockImplementation((dispatch) =>
       dispatch({
@@ -47,7 +48,12 @@ describe("admin Contacts", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
     expect(document.getElementById(panel.getAttribute("aria-labelledby")!)).toContainElement(toggle);
-    expect(panel).not.toHaveAttribute("data-bs-parent");
+    expect(panel).toHaveAttribute("hidden");
+
+    // Opens without closing the others.
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(panel).not.toHaveAttribute("hidden");
     expect(document.querySelector("img")).toBeNull();
   });
 });

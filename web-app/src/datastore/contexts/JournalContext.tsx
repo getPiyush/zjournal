@@ -10,11 +10,13 @@ type Action =
   | { type: "update_journal_loading" }
   | { type: "update_journal_error" }
   | { type: "update_page"; value: string }
+  | { type: "close_panel" }
   | { type: "reset_page" }
   | { type: "update_current_article"; value: ArticleT };
 type Dispatch = (action: Action) => void;
 
-type State = { journal: Journal; status: string };
+// panelOpen: whether the side panel (categories or archive, per journal.selectedPage) is showing.
+type State = { journal: Journal; status: string; panelOpen?: boolean };
 
 type JournalProviderProps = { children: React.ReactNode };
 
@@ -22,7 +24,15 @@ const JournalStateContext = React.createContext<
   { state: State; dispatch: Dispatch } | undefined
 >(undefined);
 
-function journalReducer(state: State, action: Action) {
+// Choosing a page opens the side panel on it; close_panel hides it again. Everything else keeps
+// the panel as it is.
+function journalReducer(state: State, action: Action): State {
+  if (action.type === "close_panel") return { ...state, panelOpen: false };
+  const next = journalDataReducer(state, action);
+  return { ...next, panelOpen: action.type === "update_page" ? true : state.panelOpen ?? false };
+}
+
+function journalDataReducer(state: State, action: Exclude<Action, { type: "close_panel" }>) {
   switch (action.type) {
     case "get_journal_loading": {
       return { status: "loading", journal: state.journal };
@@ -81,6 +91,7 @@ function JournalProvider({ children }: JournalProviderProps) {
   const [state, dispatch] = React.useReducer(journalReducer, {
     journal: defaultJournal,
     status: "",
+    panelOpen: false,
   });
 
   const value = { state, dispatch };

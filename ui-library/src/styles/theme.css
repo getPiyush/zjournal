@@ -1,0 +1,286 @@
+/*
+ * zJournal design tokens and base styles, for Tailwind CSS v4.
+ *
+ * A host app that builds its own Tailwind CSS imports this after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@zjournal/ui-library/dist/styles/theme.css";
+ *
+ * Apps that don't use Tailwind load the prebuilt dist/ui-library.css instead (see standalone.css).
+ */
+
+/* Generate the classes this library's components use (paths are relative to this file, in src/
+   or in dist/). */
+@source "../";
+
+@theme {
+  /* Same breakpoints the site was laid out with under Bootstrap 5. */
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+
+  --color-primary: #0d6efd;
+  --color-primary-hover: #0b5ed7;
+  --color-secondary: #6c757d;
+  --color-secondary-hover: #5c636a;
+  --color-success: #198754;
+  --color-success-hover: #157347;
+  --color-danger: #dc3545;
+  --color-danger-hover: #bb2d3b;
+  --color-warning: #ffc107;
+  --color-info: #0dcaf0;
+  --color-light: #f8f9fa;
+  --color-dark: #212529;
+  --color-body: #212529;
+  --color-muted: #6c757d;
+  --color-border: #dee2e6;
+  --color-subtle: #e9ecef;
+  --color-link: #0d6efd;
+  --color-link-hover: #0a58ca;
+  --color-accent: #1f76a8;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+    "Liberation Sans", Arial, sans-serif;
+
+  --animate-sheet-in: sheet-in 0.3s ease-out;
+  --animate-sheet-out: sheet-out 0.3s ease-in;
+  --animate-fade-in: fade-in 0.15s ease-out;
+  --animate-fade-out: fade-out 0.15s ease-in;
+  --animate-pop-in: pop-in 0.18s ease-out;
+
+  @keyframes sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.98);
+    }
+  }
+}
+
+/*
+ * Tailwind's reset strips headings, lists and links bare. Article text is stored as plain HTML, so
+ * give those elements readable defaults (the ones the site had before). Components set their own
+ * look with utility classes, which always win over this layer.
+ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  h1 {
+    font-size: calc(1.375rem + 1.5vw);
+  }
+  h2 {
+    font-size: calc(1.325rem + 0.9vw);
+  }
+  h3 {
+    font-size: calc(1.3rem + 0.6vw);
+  }
+  h4 {
+    font-size: calc(1.275rem + 0.3vw);
+  }
+  h5 {
+    font-size: 1.25rem;
+  }
+  h6 {
+    font-size: 1rem;
+  }
+  @media (width >= 1200px) {
+    h1 {
+      font-size: 2.5rem;
+    }
+    h2 {
+      font-size: 2rem;
+    }
+    h3 {
+      font-size: 1.75rem;
+    }
+    h4 {
+      font-size: 1.5rem;
+    }
+  }
+
+  p,
+  blockquote,
+  pre,
+  dl {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  ul,
+  ol {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  ul ul,
+  ol ol,
+  ul ol,
+  ol ul {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  a:hover {
+    color: var(--color-link-hover);
+  }
+
+  hr {
+    margin: 1rem 0;
+    border-top-width: 1px;
+    border-color: currentColor;
+    opacity: 0.25;
+  }
+
+  small {
+    font-size: 0.875em;
+  }
+
+  mark {
+    padding: 0.1875em;
+    background-color: #fcf8e3;
+    color: inherit;
+  }
+
+  code {
+    font-size: 0.875em;
+    color: #d63384;
+    word-wrap: break-word;
+  }
+  pre {
+    font-size: 0.875em;
+    overflow: auto;
+  }
+
+  table {
+    caption-side: bottom;
+    border-collapse: collapse;
+  }
+  th {
+    text-align: inherit;
+  }
+
+  label {
+    display: inline-block;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Native <select> with the chevron the other form controls use. */
+@utility select-chevron {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+}
+
+/* A checkbox drawn as an on/off switch; still a native checkbox for forms and assistive tech. */
+@utility switch {
+  appearance: none;
+  flex: none;
+  width: 2em;
+  height: 1em;
+  border: 1px solid rgb(0 0 0 / 0.25);
+  border-radius: 2em;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba%280, 0, 0, 0.25%29'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: left center;
+  transition: background-position 0.15s ease-in-out, background-color 0.15s ease-in-out;
+
+  &:checked {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    background-position: right center;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.25rem rgb(13 110 253 / 0.25);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The centred, width-capped page column. */
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+
+  @media (width >= 576px) {
+    max-width: 540px;
+  }
+  @media (width >= 768px) {
+    max-width: 720px;
+  }
+  @media (width >= 992px) {
+    max-width: 960px;
+  }
+  @media (width >= 1200px) {
+    max-width: 1140px;
+  }
+  @media (width >= 1400px) {
+    max-width: 1320px;
+  }
+}

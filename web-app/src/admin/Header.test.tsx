@@ -12,8 +12,8 @@ describe("admin Header", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("link", { name: "Templates" })).toHaveClass("active");
-    expect(screen.getByRole("link", { name: "Categories" })).not.toHaveClass("active");
+    expect(screen.getByRole("link", { name: "Templates" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Categories" })).not.toHaveAttribute("aria-current");
   });
 
   test("confirms and calls onLogout", async () => {

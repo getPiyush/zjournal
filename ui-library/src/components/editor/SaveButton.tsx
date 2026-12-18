@@ -1,4 +1,7 @@
+import { Pencil } from "lucide-react";
+
 import { ArticleT } from "../../Types";
+import { Button } from "../../ui/button";
 import { getUid } from "../../utils/componentUtil";
 
 type SaveButtonProps = {
@@ -16,13 +19,9 @@ export default function SaveButton({ article, onSave }: SaveButtonProps) {
   };
 
   return (
-    <button
-      className="btn btn-primary btn-sm"
-      disabled={article.title === "" || article.content.length === 0}
-      onClick={saveArticle}
-    >
-      <i className="bi bi-pencil"></i>&nbsp;&nbsp;
+    <Button size="sm" disabled={article.title === "" || article.content.length === 0} onClick={saveArticle}>
+      <Pencil aria-hidden="true" className="size-4" />
       {article.origin === "local" ? "Add Article" : "Update Article"}
-    </button>
+    </Button>
   );
 }

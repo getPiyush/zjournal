@@ -1,5 +1,5 @@
 import React from "react";
-import { CardImage } from "../../styles/shared";
+import { Card, CardBody, CardTitle } from "../../ui/elements";
 
 import { parsex } from "../../utils/parserUtil";
 
@@ -25,15 +25,12 @@ const snippet = (text: string, length: number) => {
 export default function ArticlePreviewWeb({ data, highlight, basePath = "/web" }: ArticleProps) {
   const contentArray: Array<string | null> = [null, null];
   return (
-    <div
-      className="card mb-3"
-      key={`key_${data.title.replace(/[^A-Z0-9]/gi, "_")}`}
-    >
-      <div className="card-body">
-        <h5 className="card-title">
+    <Card className="mb-4" key={`key_${data.title.replace(/[^A-Z0-9]/gi, "_")}`}>
+      <CardBody>
+        <CardTitle>
           <a href={`article/${data.id}`}>{parsex(highlightHtml(data.title, highlightWordsFor(highlight, "title")))}</a>
-        </h5>
-        <div className="card-text">
+        </CardTitle>
+        <div data-slot="card-text">
           {data.author && (
             <div className="article-author">
               By{" "}
@@ -57,10 +54,10 @@ export default function ArticlePreviewWeb({ data, highlight, basePath = "/web" }
               return (
                 <Cover
                   key={`articlecomp_${index}_${data.id}`}
-                  className="card-img-top my-2 rounded"
+                  className="my-2 rounded"
                   image={contentArray[0]}
                   category={data.categryId}
-                  imageAs={CardImage}
+                  shape="card"
                   lazy
                 />
               );
@@ -69,7 +66,7 @@ export default function ArticlePreviewWeb({ data, highlight, basePath = "/web" }
             if (item.componenType === "Paragraph" && !contentArray[1]) {
               contentArray[1] = snippet(removeHTML(item.data), 200);
               return (
-                <div  key={`articlecomp_${index}_${data.id}`} className="card-text">
+                <div key={`articlecomp_${index}_${data.id}`} data-slot="snippet">
                   {parsex(highlightHtml(contentArray[1], highlightWordsFor(highlight, "content")))}...{" "}
                   <a href={`article/${data.id}`}>read more</a>
                 </div>
@@ -77,7 +74,7 @@ export default function ArticlePreviewWeb({ data, highlight, basePath = "/web" }
             }
           })}
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

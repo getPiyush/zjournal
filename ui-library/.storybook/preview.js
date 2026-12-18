@@ -1,13 +1,8 @@
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
-// ui-library components rely on Bootstrap 5 / Bootstrap Icons classes and Bootstrap's JS (e.g.
-// ArticleEditor's offcanvas via globalThis.bootstrap), which the host apps load. Load the same
-// npm packages here so stories render the same way. Keep versions in sync with web-app.
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
-import * as bootstrap from "bootstrap";
-
-globalThis.bootstrap = bootstrap;
+// The library's Tailwind styles (theme, base styles and every class its components use), built by
+// the Tailwind Vite plugin set up in main.js: the same stylesheet the host apps get.
+import "../src/styles/standalone.css";
 
 export const parameters = {};
 export const tags = ["autodocs"];

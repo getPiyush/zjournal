@@ -5,8 +5,9 @@ import { getDate, removeHTML, sliceWords } from "../../utils/componentUtil";
 
 type Mode = "view" | "edit";
 
-// The "Read article" link stretches over the whole card; links inside the card sit above it.
-const aboveStretchedLink = { zIndex: 2 };
+// A shadow lifts the card while the pointer or focus is on it.
+export const liftOnHover =
+  "transition-shadow duration-150 hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] focus-within:shadow-[0_4px_12px_rgba(0,0,0,0.12)]";
 
 // The first image and the opening text of an article, as shown on the home page cards.
 // `excerpt` is cut at a word boundary near `excerptLength` characters and ends in "…" when cut.
@@ -37,9 +38,9 @@ export const Byline = ({ article, mode }: { article: ArticleT; mode: Mode }) => 
         <>
           By{" "}
           {mode === "view" ? (
+            // Above the "Read article" link, which stretches over the whole card.
             <Link
-              className="position-relative"
-              style={aboveStretchedLink}
+              className="relative z-[2]"
               to={`/web/articles?authorId=${encodeURIComponent(article.author)}`}
             >
               {article.author}
@@ -60,7 +61,8 @@ export const Byline = ({ article, mode }: { article: ArticleT; mode: Mode }) => 
 // In view mode the link covers the whole card; in edit mode it opens the public page in a new tab.
 export const ReadLink = ({ article, mode }: { article: ArticleT; mode: Mode }) =>
   mode === "view" ? (
-    <Link className="card-link stretched-link" to={`/web/article/${article.id}`}>
+    // Stretches over the whole card, so clicking anywhere on it opens the article.
+    <Link className="after:absolute after:inset-0 after:z-[1]" to={`/web/article/${article.id}`}>
       Read article <span aria-hidden="true">→</span>
     </Link>
   ) : (

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { ArticleViewer } from "./Article.styles";
+import { articleViewerClasses } from "./Article.styles";
+import { cn } from "../../ui/cn";
 
 import { ArticleT } from "../../Types";
 
@@ -46,10 +47,11 @@ type ArticlesProps = {
   onTileSizeChange?: (size: ArticleTileSize) => void;
 };
 
+// Articles per row: one on phones, then as many as the tile size allows.
 const TILE_COLUMNS: Record<ArticleTileSize, string> = {
-  small: "col-md-6 col-lg-4",
-  medium: "col-md-6",
-  large: "col-12",
+  small: "md:grid-cols-2 lg:grid-cols-3",
+  medium: "md:grid-cols-2",
+  large: "",
 };
 
 export default function Articles({
@@ -90,26 +92,22 @@ export default function Articles({
 
   // Server mode keeps the list (and the search box being typed in) on screen while a new search
   // loads; only the very first load shows the full loader.
-  if (status === "error") return <ArticleViewer className="container">{notFound}</ArticleViewer>;
+  if (status === "error") return <div className={articleViewerClasses()}>{notFound}</div>;
   if (loading && (!search || (articles.length === 0 && !filtering))) {
     return (
-      <ArticleViewer className="container">
+      <div className={articleViewerClasses()}>
         <LoadingPage />
-      </ArticleViewer>
+      </div>
     );
   }
 
   return (
-    <ArticleViewer className="container">
-      <ArticleViewer className="container" $disableTextSelect={disableTextSelect}>
-        <div className="row">
-          <div className="col">
-            <h2>
-              {title} <i>Articles</i>
-            </h2>
-            <hr />
-          </div>
-        </div>
+    <div className={articleViewerClasses()}>
+      <div className={articleViewerClasses(disableTextSelect)}>
+        <h2>
+          {title} <i>Articles</i>
+        </h2>
+        <hr />
 
         {hasArticles && (
           <ArticlesToolbar
@@ -128,24 +126,20 @@ export default function Articles({
           />
         )}
 
-        <div className={`row${loading ? " opacity-50" : ""}`} aria-busy={loading}>
+        <div
+          className={cn("grid grid-cols-1 gap-x-6", TILE_COLUMNS[tileSize], loading && "opacity-50")}
+          data-tile-size={tileSize}
+          aria-busy={loading}
+        >
           {visibleArticles.map((article, index) => (
-            <div key={`article_${index}_${article.id}`} className={TILE_COLUMNS[tileSize]}>
-              <ArticlePreviewWeb data={article} highlight={highlight} basePath={basePath} />
-            </div>
+            <ArticlePreviewWeb key={`article_${index}_${article.id}`} data={article} highlight={highlight} basePath={basePath} />
           ))}
         </div>
 
-        {!hasArticles && !loading && (
-          <div className="row">
-            <div className="col">{notFound}</div>
-          </div>
-        )}
+        {!hasArticles && !loading && notFound}
 
         {hasArticles && visibleArticles.length === 0 && !loading && (
-          <div className="row">
-            <div className="col">No articles match your search or filters.</div>
-          </div>
+          <div>No articles match your search or filters.</div>
         )}
 
         {search && (
@@ -155,7 +149,7 @@ export default function Articles({
             onPageChange={(page) => search.onChange({ ...search.state, page })}
           />
         )}
-      </ArticleViewer>
-    </ArticleViewer>
+      </div>
+    </div>
   );
 }

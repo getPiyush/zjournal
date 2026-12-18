@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { ListEditorItem } from "./ListEditor.styles";
+import { CirclePlus, Trash2 } from "lucide-react";
+
+import { Button } from "../../ui/button";
+import { Check, Input } from "../../ui/elements";
 
 import { ComponentObject } from "../../Types";
 
@@ -58,34 +61,24 @@ export const ListEditor = ({ listData, updateListData }: ListProps) => {
 
   const getEditItem = (index, text) => {
     return (
-      <ListEditorItem>
-        <input
-          className="form-control"
+      <div className="m-1 flex items-center gap-1">
+        <Input
+          className="text-base"
           id={index + "_exampleFormControlInput1"}
           value={text}
           onChange={textChanged}
         />
         {index !== list.length - 1 && (
-          <button
-            id={index + "_deleteButton"}
-            onClick={onDeleteClick}
-            type="button"
-            className="btn btn-primary btn-sm btn-danger"
-          >
-            <i className="bi bi-trash"></i>
-          </button>
+          <Button id={index + "_deleteButton"} onClick={onDeleteClick} variant="danger" size="sm" aria-label="Remove item">
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
         )}
         {index === list.length - 1 && (
-          <button
-            id={"addButton"}
-            onClick={onAddClick}
-            type="button"
-            className="btn btn-primary btn-sm"
-          >
-            <i className="bi bi-plus-circle-fill" />
-          </button>
+          <Button id={"addButton"} onClick={onAddClick} size="sm" aria-label="Add item">
+            <CirclePlus aria-hidden="true" className="size-4" />
+          </Button>
         )}
-      </ListEditorItem>
+      </div>
     );
   };
 
@@ -95,19 +88,7 @@ export const ListEditor = ({ listData, updateListData }: ListProps) => {
       id={listData.componenType + "_" + listData.componentId}
       key={"key_" + listData.componentId}
     >
-      <div className="form-check">
-        <input
-          className="form-check-input"
-          type="checkbox"
-          value=""
-          id="flexCheckDefault"
-          checked={numbered}
-          onChange={checkSelected}
-        />
-        <label className="form-check-label" htmlFor="flexCheckDefault">
-          Numbered Checkbox?
-        </label>
-      </div>
+      <Check id="flexCheckDefault" label="Numbered Checkbox?" checked={numbered} onChange={checkSelected} />
       <div>
         {numbered && (
           <ol type="1">

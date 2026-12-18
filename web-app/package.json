@@ -9,11 +9,10 @@
   ],
   "main": "src/index.tsx",
   "dependencies": {
-    "@popperjs/core": "^2.11.8",
     "@zjournal/ui-library": "*",
-    "bootstrap": "5.1.3",
-    "bootstrap-icons": "1.8.1",
     "crypto-js": "4.2.0",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "7.18.7"
@@ -22,10 +21,10 @@
     "@babel/preset-env": "^7.29.7",
     "@babel/preset-react": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.2",
-    "@types/bootstrap": "~5.1.0",
     "@types/crypto-js": "^4.2.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
@@ -36,6 +35,7 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.3",
     "whatwg-fetch": "^3.6.20"

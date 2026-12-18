@@ -5,7 +5,8 @@ import {
   deleteQnAFromDB,
   getQnAsDB,
 } from "../../../datastore/actions/QnAActions";
-import { parsex, QnA, ConfirmationButton } from "@zjournal/ui-library";
+import { Collapsible } from "radix-ui";
+import { parsex, QnA, Button, Card, CardBody, ConfirmationButton, controlClasses } from "@zjournal/ui-library";
 
 export const QnATemplate = () => {
   const { dispatch, state: qnaState } = useQnA();
@@ -58,23 +59,23 @@ export const QnATemplate = () => {
   return (
     <div className="admin-template-about container">
       <form id="qnAForm" onSubmit={qnASubmitted} onReset={resetForm}>
-        <div className="row">
-          <div className="col">
+        <div>
+          <div>
             <h4>Q &amp; A Template</h4> <hr />
           </div>
         </div>
-        <div className="row">
-          <div className="col">
-            <label htmlFor="qna_input_question" className="h5">
+        <div>
+          <div>
+            <label htmlFor="qna_input_question" className="mb-2 text-xl font-bold">
               Question
             </label>
           </div>
         </div>
-        <div className="row">
-          <div className="col">
+        <div>
+          <div>
             <input
               id="qna_input_question"
-              className="form-control d-flex"
+              className={controlClasses()}
               type="text"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
@@ -82,19 +83,19 @@ export const QnATemplate = () => {
             />
           </div>
         </div>
-        <div className="row">
-          <div className="col">
-            <label htmlFor="qna_input_answer" className="h5">
+        <div>
+          <div>
+            <label htmlFor="qna_input_answer" className="mb-2 text-xl font-bold">
               Answer
             </label>
           </div>
         </div>
-        <div className="row">
-          <div className="col">
+        <div>
+          <div>
             <textarea
               id="qna_input_answer"
               rows={6}
-              className="form-control"
+              className={controlClasses()}
               value={answer}
               onChange={(event) => setAnswer(event.target.value)}
               required
@@ -102,15 +103,14 @@ export const QnATemplate = () => {
           </div>
         </div>
 
-        <div className="row">
-          <div className="col d-flex p-3 justify-content-between">
-            <input
-              className="btn btn-primary"
-              value="Add"
-              type="submit"
-              disabled={qnaState.status === "add_qna_loading"}
-            />
-            <input className="btn btn-danger" value="Reset" type="reset" />
+        <div>
+          <div className="flex justify-between p-4">
+            <Button type="submit" disabled={qnaState.status === "add_qna_loading"}>
+              Add
+            </Button>
+            <Button variant="danger" type="reset">
+              Reset
+            </Button>
           </div>
         </div>
       </form>
@@ -121,29 +121,21 @@ export const QnATemplate = () => {
         // collapsing any open answer).
         const key = qna.id ?? `unsaved-${index}`;
         return (
-          <div className="row" key={key}>
-            <div className="col">
-              <div>
-                <a
-                  data-bs-toggle="collapse"
-                  href={`#collapse_${key}`}
-                  role="button"
-                  aria-expanded="false"
-                  aria-controls={`collapse_${key}`}
-                  className="btn bg-transparent d-flex admin-preview"
-                >
+          <div key={key}>
+            <div>
+              {/* The question opens and closes its answer. */}
+              <Collapsible.Root>
+                <Collapsible.Trigger className="admin-preview flex w-full border-0 bg-transparent px-3 py-1.5 text-left">
                   <h5>
                     {qnas.length - index} . {qna.question}
                   </h5>
-                </a>
-              </div>
-              <div>
-                <div className="collapse" id={`collapse_${key}`}>
-                  <div className="card card-body admin-preview">
-                    {parsex(qna.answer)}{" "}
-                  </div>
-                </div>
-              </div>
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <Card className="admin-preview">
+                    <CardBody>{parsex(qna.answer)} </CardBody>
+                  </Card>
+                </Collapsible.Content>
+              </Collapsible.Root>
               <div>
                 <ConfirmationButton
                   confirmationMessage="Are you sure you want to delete this question?"

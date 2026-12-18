@@ -15,7 +15,7 @@ export default function Content() {
   const showLoader = state.status === "loading";
 
   return (
-    <main className="flex-shrink-0">
+    <main className="shrink-0">
       {showLoader && <LoadingPage />}
       <Routes>
         <Route path="home" element={<Home />} />

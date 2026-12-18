@@ -13,34 +13,36 @@ type Story = StoryObj<typeof meta>;
 
 export const Categories: Story = {
   args: {
+    open: true,
     selectedPage: "categories",
     categories: ["Product", "Design", "Engineering"],
     startDate: "2024-01-01",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    expect(canvas.getByRole("heading", { name: "Categories" })).toBeInTheDocument();
+  // The panel renders into document.body, outside the story's canvas.
+  play: async () => {
+    expect(within(document.body).getByRole("dialog", { name: "Categories" })).toBeInTheDocument();
   },
 };
 
 export const Blogs: Story = {
   args: {
+    open: true,
     selectedPage: "blogs",
     categories: [],
     startDate: "2024-01-01",
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    expect(canvas.getByRole("heading", { name: "Archive" })).toBeInTheDocument();
+  play: async () => {
+    expect(within(document.body).getByRole("dialog", { name: "Archive" })).toBeInTheDocument();
   },
 };
 
 export const NoSelection: Story = {
   args: {
+    open: true,
     categories: ["Product"],
     startDate: "2024-01-01",
   },
-  play: async ({ canvasElement }) => {
-    expect(canvasElement.querySelector(".offcanvas-body")).toBeNull();
+  play: async () => {
+    expect(within(document.body).queryByRole("dialog")).toBeNull();
   },
 };

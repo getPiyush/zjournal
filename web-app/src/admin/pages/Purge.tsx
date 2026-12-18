@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { parsex, getDate, PageTitle, ConfirmationButton, ArticleT } from "@zjournal/ui-library";
+import { RotateCcw, Trash2 } from "lucide-react";
+import { parsex, getDate, PageTitle, Button, ConfirmationButton, ArticleT } from "@zjournal/ui-library";
 import {
   getArticlesToDelete,
   deleteArticleinDB,
@@ -53,16 +54,12 @@ export const Purge = () => {
 
   return (
     <div className="contacts container">
-      <div className="row">
-        <div className="col">
-          <PageTitle title="Articles to be Purged (Deleted Permanently)" />
-        </div>
-      </div>
-      <div className="row">
-        <div className="col">
+      <PageTitle title="Articles to be Purged (Deleted Permanently)" />
+      <div>
+        <div>
           {articles.length > 0 && (
             <div id="articlesToBeDeleted">
-              <div className="d-flex justify-content-end mb-2">
+              <div className="mb-2 flex justify-end">
                 <ConfirmationButton
                   buttonText={`Purge selected (${selected.length})`}
                   title="Purge articles"
@@ -71,17 +68,17 @@ export const Purge = () => {
                     selected.length === 1 ? "" : "s"
                   } will be deleted permanently and can't be recovered. Are you sure?`}
                   confirmationClick={purgeSelected}
-                  iconComp={<i className="bi bi-trash" />}
+                  iconComp={<Trash2 aria-hidden="true" className="size-4" />}
                   disabled={selected.length === 0 || loading}
                 />
               </div>
-              <table className="table align-middle">
+              <table className="mb-4 w-full align-middle [&_td]:border-b [&_td]:p-2 [&_th]:border-b [&_th]:p-2 [&_thead_th]:border-b-current">
                 <thead>
                   <tr>
                     <th scope="col">
                       <input
                         type="checkbox"
-                        className="form-check-input"
+                        className="size-4 accent-primary"
                         aria-label="Select all"
                         checked={allSelected}
                         onChange={toggleAll}
@@ -100,7 +97,7 @@ export const Purge = () => {
                       <td>
                         <input
                           type="checkbox"
-                          className="form-check-input"
+                          className="size-4 accent-primary"
                           aria-label={`Select article ${index + 1}`}
                           checked={selectedIds.has(article.id)}
                           onChange={() => toggleSelected(article.id)}
@@ -111,23 +108,24 @@ export const Purge = () => {
                       <td><b>{parsex(article.title)}</b></td>
                       <td>{article.categryId}</td>
                       <td>{getDate(article.createdAt)}</td>
-                      <td className="text-nowrap">
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary btn-sm me-2"
+                      <td className="whitespace-nowrap">
+                        <Button
+                          variant="outline-secondary"
+                          size="sm"
+                          className="mr-2"
                           onClick={() => restoreArticle(article)}
                           disabled={loading}
                         >
-                          <i className="bi bi-arrow-counterclockwise" />
-                          &nbsp;Restore
-                        </button>
+                          <RotateCcw aria-hidden="true" className="size-4" />
+                          Restore
+                        </Button>
                         <ConfirmationButton
                           buttonText="Purge"
                           title="Purge article"
                           confirmText="Purge permanently"
                           confirmationMessage="An article can't be recovered once it's purged (deleted permanently). Are you sure?"
                           confirmationClick={() => deleteArticle(article)}
-                          iconComp={<i className="bi bi-trash" />}
+                          iconComp={<Trash2 aria-hidden="true" className="size-4" />}
                           disabled={false}
                         />
                       </td>

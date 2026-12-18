@@ -23,14 +23,8 @@ export default function AboutUs() {
   }, [jState.journal.aboutUs]);
 
   return (
-    <div className="about-us container">
-      {parsedContent && (
-        <div className="row">
-          <div className="col">
-            <div className="container">{parsedContent}</div>
-          </div>
-        </div>
-      )}
+    <div className="about-us pz:m-auto pz:min-h-[93vh] pz:w-full pz:max-w-[1024px] pz:min-w-[200px] pz:px-8 pz:pt-[100px] pz:pb-8">
+      {parsedContent}
     </div>
   );
 }

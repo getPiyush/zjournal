@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
+import { Trash2, LogOut } from "lucide-react";
 import ConfirmationButton from "./ConfirmationButton";
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
     buttonText: "Delete",
     confirmationMessage: "Are you sure?",
     confirmationClick: fn(),
-    iconComp: <i className="bi bi-trash" />,
+    iconComp: <Trash2 aria-hidden="true" className="size-4" />,
     disabled: false,
   },
 } satisfies Meta<typeof ConfirmationButton>;
@@ -40,7 +41,7 @@ export const Open: Story = {
     title: "Log out?",
     confirmationMessage: "Are you sure want to log out?",
     confirmText: "Log out",
-    iconComp: <i className="bi bi-x-square-fill" />,
+    iconComp: <LogOut aria-hidden="true" className="size-4" />,
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: /Logout/ }));

@@ -44,7 +44,8 @@ describe("ArticleContainer", () => {
     };
     const { container } = render(<ArticleContainer containerJson={[image]} category="Space" />);
     const img = screen.getByRole("img", { name: "A lighthouse at dusk" });
-    expect(img).toHaveClass("img-fluid");
+    // Keeps its own shape, shrunk to fit.
+    expect(img).toHaveClass("max-w-full", "h-auto");
 
     fireEvent.error(img);
     expect(container.querySelector("img")).toBeNull();

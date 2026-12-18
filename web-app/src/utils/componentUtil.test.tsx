@@ -13,9 +13,7 @@ describe("Test Component Util", () => {
     render(
       componentUtil.populateComponentFromCode("paragraph", "Test Inner text")
     );
-    expect(screen.getByTestId("output-element").innerHTML).toContain(
-      "paragraph"
-    );
+    expect(screen.getByTestId("output-element")).toHaveTextContent("Paragraph");
   });
 
   test("populateContentFromJsonArray : renders Header component", () => {

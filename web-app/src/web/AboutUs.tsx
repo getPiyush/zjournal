@@ -33,13 +33,13 @@ export default function AboutUs() {
   const browsableCategories = categories.filter((category) => category !== "All");
 
   return (
-    <div className="about-us container">
+    <div className="about-us m-auto min-h-[93vh] w-full max-w-[1024px] min-w-[200px] px-8 pt-[100px] pb-8">
       {aboutUs && (
-        <section className="about-us-intro mb-5">{parsex(aboutUs)}</section>
+        <section className="about-us-intro mb-12">{parsex(aboutUs)}</section>
       )}
 
       {browsableCategories.length > 0 && (
-        <section className="about-us-categories mb-5" aria-labelledby="about-categories-heading">
+        <section className="about-us-categories mb-12" aria-labelledby="about-categories-heading">
           <h4 id="about-categories-heading">What we cover</h4>
           <p className="text-muted">
             Articles are organized into {browsableCategories.length} categories. Pick one to
@@ -49,20 +49,22 @@ export default function AboutUs() {
         </section>
       )}
 
-      <section className="about-us-pipeline mb-5" aria-labelledby="about-pipeline-heading">
+      <section className="about-us-pipeline mb-12" aria-labelledby="about-pipeline-heading">
         <h4 id="about-pipeline-heading">How articles get here</h4>
-        <ol className="about-us-steps list-unstyled">
+        <ol className="about-us-steps list-none pl-0">
           {pipelineSteps.map((step, index) => (
-            <li className="d-flex mb-3" key={step.title}>
-              <span className="about-us-step-number me-3">{index + 1}</span>
+            <li className="mb-4 flex" key={step.title}>
+              <span className="mr-4 flex size-8 flex-none items-center justify-center rounded-full border-2 border-current font-semibold">
+                {index + 1}
+              </span>
               <div>
                 <h6 className="mb-1">{step.title}</h6>
-                <p className="small text-muted mb-0">{step.text}</p>
+                <p className="mb-0 text-sm text-muted">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="small">
+        <p className="text-sm">
           Every article credits its original author and links to the source. Read the full piece
           there.
         </p>

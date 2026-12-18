@@ -14,8 +14,8 @@ describe("web Header", () => {
   test("marks the link matching the current route as active", () => {
     renderWithProviders(<Header />, { route: "/web/aboutus" });
 
-    expect(screen.getByRole("link", { name: "About" })).toHaveClass("active");
-    expect(screen.getByRole("link", { name: "Home" })).not.toHaveClass("active");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
   });
 
   test("dispatches updatePage with the clicked section", async () => {
@@ -31,6 +31,6 @@ describe("web Header", () => {
 
     await userEvent.click(screen.getByRole("img", { name: "Article Collections" }));
 
-    expect(screen.getByRole("link", { name: "Home" })).toHaveClass("active");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   });
 });

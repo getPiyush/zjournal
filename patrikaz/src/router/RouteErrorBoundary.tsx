@@ -10,13 +10,9 @@ export default function RouteErrorBoundary() {
       : "Something went wrong.";
 
   return (
-    <div className="container" role="alert">
-      <div className="row">
-        <div className="col">
-          <h2>Something went wrong</h2>
-          <p>{message}</p>
-        </div>
-      </div>
+    <div className="pz:container" role="alert">
+      <h2>Something went wrong</h2>
+      <p>{message}</p>
     </div>
   );
 }

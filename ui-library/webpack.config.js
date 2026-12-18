@@ -32,6 +32,15 @@ module.exports = (_env, argv) => {
           exclude: /node_modules/,
           use: "babel-loader",
         },
+        {
+          // The remote ships its own compiled Tailwind stylesheet (see src/mfe/remote.ts).
+          test: /\.css$/,
+          use: [
+            "style-loader",
+            "css-loader",
+            { loader: "postcss-loader", options: { postcssOptions: { plugins: ["@tailwindcss/postcss"] } } },
+          ],
+        },
       ],
     },
     plugins: [
@@ -39,13 +48,12 @@ module.exports = (_env, argv) => {
         name: "zjournalUiLibrary",
         filename: "remoteEntry.js",
         exposes: {
-          "./index": "./src/index.ts",
+          "./index": "./src/mfe/remote.ts",
         },
         shared: {
           react: { singleton: true, requiredVersion: sharedVersions.react },
           "react-dom": { singleton: true, requiredVersion: sharedVersions["react-dom"] },
           "react-router-dom": { singleton: true, requiredVersion: sharedVersions["react-router-dom"] },
-          "styled-components": { singleton: true, requiredVersion: sharedVersions["styled-components"] },
         },
       }),
       new HtmlWebpackPlugin({ template: "./public/index.html" }),

@@ -1,4 +1,5 @@
 import React from "react";
+import "../styles/standalone.css";
 import { createRoot } from "react-dom/client";
 import { Button } from "../index";
 

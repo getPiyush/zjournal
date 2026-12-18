@@ -92,14 +92,15 @@ describe("ArticleCard", () => {
     };
     const { container, unmount } = render(<ArticleCard article={withImage} />);
     const image = container.querySelector("img");
-    expect(image).toHaveClass("card-img-top");
+    // Above the text: the card's first child.
+    expect(container.querySelector(".article-card")!.firstElementChild).toBe(image);
     expect(image).toHaveAttribute("alt", "");
     expect(image).toHaveAttribute("loading", "lazy");
     unmount();
 
     const { container: wide } = render(<ArticleCard article={withImage} horizontal />);
-    expect(wide.querySelector(".col-md-4 img")).toBeInTheDocument();
-    expect(wide.querySelector(".col-md-8 .card-title")).toBeInTheDocument();
+    expect(wide.querySelector('[data-slot="card-media"] img')).toBeInTheDocument();
+    expect(wide.querySelector('[data-slot="card-media"] + div h5')).toHaveTextContent(sampleArticle.title);
   });
 
   test("shows a category placeholder when the image is missing, blank or fails to load", () => {
@@ -112,7 +113,7 @@ describe("ArticleCard", () => {
     );
     fireEvent.error(container.querySelector("img")!);
     expect(container.querySelector("img")).toBeNull();
-    const placeholder = container.querySelector(".col-md-4 .cover-placeholder");
+    const placeholder = container.querySelector('[data-slot="card-media"] .cover-placeholder');
     expect(placeholder).toHaveTextContent(sampleArticle.categryId);
     expect(placeholder).toHaveAttribute("aria-hidden", "true");
     unmount();
@@ -121,7 +122,7 @@ describe("ArticleCard", () => {
       <ArticleCard article={withImage("  ")} />
     );
     expect(blank.querySelector("img")).toBeNull();
-    expect(blank.querySelector(".cover-placeholder.card-img-top")).toBeInTheDocument();
+    expect(blank.querySelector(".article-card > .cover-placeholder:first-child")).toBeInTheDocument();
     unmountBlank();
 
     const { container: none } = render(<ArticleCard article={sampleArticle} />);

@@ -18,7 +18,7 @@ export const Primary: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: "Primary" });
 
-    expect(button).toHaveClass("ui-button--primary");
+    expect(button).toHaveClass("bg-primary");
 
     await userEvent.click(button);
     expect(args.onClick).toHaveBeenCalledTimes(1);
@@ -31,6 +31,14 @@ export const Secondary: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole("button", { name: "Secondary" });
 
-    expect(button).toHaveClass("ui-button--secondary");
+    expect(button).toHaveClass("bg-secondary");
   },
+};
+
+export const OutlineSmall: Story = {
+  args: { children: "Outline", variant: "outline-secondary", size: "sm" },
+};
+
+export const Danger: Story = {
+  args: { children: "Delete", variant: "danger" },
 };

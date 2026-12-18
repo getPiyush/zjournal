@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Bug } from "lucide-react";
 import { applicationProperties } from "../ApplicationConstants";
 
 const footerLinks = [
@@ -10,24 +11,26 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="footer mt-auto py-3">
-      <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span className="text-muted small-text">
+    <footer className="mt-auto border-t border-primary/25 bg-[#f8f8f8] py-4">
+      <div className="container flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-muted">
           &copy; {new Date().getFullYear()} {applicationProperties.author}
           {process.env.NODE_ENV !== "production" && (
             <span
               title="Note : You are currently seeing development version, you might come across some alpha experiences."
-              style={{ color: "crimson" }}
+              className="text-[crimson]"
             >
-              {' {'}<i className="bi bi-bug-fill"></i>{'} '}
+              {" {"}
+              <Bug aria-label="Development build" className="inline size-3 fill-current align-[-0.125em]" />
+              {"} "}
             </span>
           )}
         </span>
         <nav aria-label="Footer">
-          <ul className="list-inline mb-0 small-text">
+          <ul className="m-0 flex list-none gap-2 p-0">
             {footerLinks.map(({ to, label }) => (
-              <li className="list-inline-item" key={to}>
-                <Link className="footer-link" to={to}>
+              <li key={to}>
+                <Link className="text-muted no-underline hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline" to={to}>
                   {label}
                 </Link>
               </li>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ConfirmationButton } from "@zjournal/ui-library";
+import { Button, Card, CardBody, ConfirmationButton, Textarea } from "@zjournal/ui-library";
 import { useJournal } from "../../../datastore/contexts/JournalContext";
 import { updateJournalinDB } from "../../../datastore/actions/JournalActions";
 import TemplateRendererView from "../../../components/TemplateRendererView";
@@ -149,35 +149,32 @@ export const HomeTemplate = () => {
   };
 
   const showToasts = () => (
-    <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: "11" }}>
-      <div className="card border-danger mb-3">
-        <div className="card-header">Invalid Article ID(s)</div>
-        <div className="card-body text-danger">
-          <div className="card-title">
+    <div className="fixed right-0 bottom-0 z-[11] p-4">
+      <Card className="mb-4 border-danger">
+        <div className="border-b border-black/[.175] bg-black/[.03] px-4 py-2">Invalid Article ID(s)</div>
+        <CardBody className="text-danger">
+          <div className="mb-2">
             <b>Following Article IDs are invalid</b>
           </div>
-          <p className="card-text">
-            <ul>
-              {invalidArticles.map((articleId) => (
-                <li>{articleId}</li>
-              ))}
-            </ul>
-          </p>
-        </div>
-      </div>
+          <ul className="mb-0">
+            {invalidArticles.map((articleId) => (
+              <li key={articleId}>{articleId}</li>
+            ))}
+          </ul>
+        </CardBody>
+      </Card>
     </div>
   );
 
   return (
     <div className="admin-template-home container">
-      <div className="row">
-        <div className="col">
+      <div>
+        <div>
           <div>
             <h5>Home Template Code</h5>
           </div>
           <div>
-            <textarea
-              className="form-control"
+            <Textarea
               id="dataInputTextAres"
               rows={6}
               value={textData}
@@ -185,29 +182,21 @@ export const HomeTemplate = () => {
               onKeyDown={blockInvalidChars}
               aria-describedby="homeTemplateHelp"
             />
-            <div id="homeTemplateHelp" className="form-text">
+            <div id="homeTemplateHelp" className="mt-1 text-sm text-muted">
               One row per line, with article ids separated by <code>|</code>. The first row is
               the hero when it holds one article. A line starting with <code>#</code> is a
               section heading, e.g. <code># Latest</code>.
             </div>
           </div>
         </div>
-        <div className="row">
-          <div className="col top-action-box">
-            <button
-              disabled={autoGenerating}
-              className="btn btn-outline-primary"
-              onClick={autoGenerateTemplate}
-            >
+        <div>
+          <div>
+            <Button variant="outline-primary" disabled={autoGenerating} onClick={autoGenerateTemplate}>
               {autoGenerating ? "Generating…" : "Auto generate"}
-            </button>
-            <button
-              disabled={textData === updatedTemplateData}
-              className="btn btn-secondary"
-              onClick={updateTemplate}
-            >
+            </Button>
+            <Button variant="secondary" disabled={textData === updatedTemplateData} onClick={updateTemplate}>
               Preview
-            </button>
+            </Button>
             <ConfirmationButton
               confirmationMessage="Are you sure you want to update the Home page?"
               iconComp={null}
@@ -221,25 +210,16 @@ export const HomeTemplate = () => {
           </div>
         </div>
         {autoGenerateError && (
-          <div className="row">
-            <div className="col text-danger">{autoGenerateError}</div>
-          </div>
+          <div className="text-danger">{autoGenerateError}</div>
         )}
       </div>
-      <div className="row">
-        <div className="col">
-          <hr />
-        </div>
-      </div>
-      <div className="row">
-        <div className="col">
+      <hr />
+      <div>
+        <div>
           <div>
             <h5>Home Template Preview</h5>
           </div>
-          <div
-            className="template-viewer p-3"
-            style={{ border: "solid 1px green" }}
-          >
+          <div className="template-viewer border border-[green] p-4">
             <TemplateRendererView
               invalidArticleError={invalidArticleFound}
               dataString={updatedTemplateData}
@@ -248,8 +228,8 @@ export const HomeTemplate = () => {
           </div>
         </div>
       </div>
-      <div className="row">
-        <div className="col mt-2 mb-2">
+      <div>
+        <div className="my-2">
           <span>
             Note: Please be careful before updating the home page template,
             preview it properly before saving.

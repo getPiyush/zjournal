@@ -1,5 +1,3 @@
-import styled from "styled-components";
-
 import { parsex } from "../utils/parserUtil";
 import { ComponentObject } from "../Types";
 
@@ -7,14 +5,11 @@ type ListProps = {
   listData: ComponentObject;
 };
 
-const ListWrapper = styled.div`
-  margin: 16px;
-`;
-
 export const List = ({ listData }: ListProps) => {
   if (typeof listData.data !== "string") {
     return (
-      <ListWrapper
+      <div
+        className="m-4"
         id={listData.componenType + "_" + listData.componentId}
         key={"key_" + listData.componentId}
       >
@@ -36,7 +31,7 @@ export const List = ({ listData }: ListProps) => {
             ))}
           </ul>
         )}
-      </ListWrapper>
+      </div>
     );
   } else {
     return (
