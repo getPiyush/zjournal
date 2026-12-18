@@ -1,8 +1,8 @@
-import { ClampedText } from "../../styles/shared";
-
 import { parsex } from "../../utils/parserUtil";
 import { ArticleT } from "../../Types";
-import { Byline, ReadLink, getArticleSummary } from "./articleCardParts";
+import { Badge, Card, CardBody, CardFooter, CardTitle } from "../../ui";
+import { cn } from "../../ui/cn";
+import { Byline, ReadLink, getArticleSummary, liftOnHover } from "./articleCardParts";
 import { Cover } from "./Cover";
 
 type ArticleCardProps = {
@@ -17,7 +17,7 @@ export default function ArticleCard({ article, mode = "view", horizontal = false
 
   const cover = (
     <Cover
-      className={horizontal ? "h-100 rounded-start" : "card-img-top"}
+      className={horizontal ? "h-full rounded-l-[calc(0.375rem-1px)] max-md:rounded-l-none max-md:rounded-t-[calc(0.375rem-1px)]" : "rounded-t-[calc(0.375rem-1px)]"}
       image={image}
       category={article.categryId}
       lazy
@@ -25,28 +25,26 @@ export default function ArticleCard({ article, mode = "view", horizontal = false
   );
 
   const body = (
-    <div className="card-body d-flex flex-column h-100">
-      <h5 className="card-title">{parsex(article.title)}</h5>
-      {excerpt && (
-        <ClampedText $lines={3} className="card-text">
-          {parsex(excerpt)}
-        </ClampedText>
-      )}
-      <div className="mt-auto pt-3">
-        <div className="small text-muted article-author mb-1">
+    <CardBody className="flex h-full flex-col" data-slot="card-text">
+      <CardTitle>{parsex(article.title)}</CardTitle>
+      {excerpt && <div className="line-clamp-3">{parsex(excerpt)}</div>}
+      <div className="mt-auto pt-4">
+        <div className="article-author mb-1 text-sm text-muted">
           <Byline article={article} mode={mode} />
         </div>
         <ReadLink article={article} mode={mode} />
       </div>
-    </div>
+    </CardBody>
   );
 
   return (
-    <div className="card mb-3 article-card">
+    <Card className={cn("article-card mb-4", liftOnHover)}>
       {horizontal ? (
-        <div className="row g-0 h-100">
-          <div className="col-md-4">{cover}</div>
-          <div className="col-md-8">{body}</div>
+        <div className="flex h-full flex-wrap">
+          <div className="w-full md:w-1/3" data-slot="card-media">
+            {cover}
+          </div>
+          <div className="w-full md:w-2/3">{body}</div>
         </div>
       ) : (
         <>
@@ -55,10 +53,10 @@ export default function ArticleCard({ article, mode = "view", horizontal = false
         </>
       )}
       {mode === "edit" && (
-        <div className="card-footer">
-          <div className="badge bg-dark">{article.id}</div>
-        </div>
+        <CardFooter>
+          <Badge variant="dark">{article.id}</Badge>
+        </CardFooter>
       )}
-    </div>
+    </Card>
   );
 }

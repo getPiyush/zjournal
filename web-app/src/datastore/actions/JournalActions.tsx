@@ -3,8 +3,13 @@ import { readResponse } from "../responses";
 import { notifyError, notifySuccess } from "../notifications";
 import { getJournalAPI, updateJournalAPI } from "../api";
 
+// Opens the side panel on `page` ("categories" or "blogs").
 export const updatePage = (page: string, dispatch) => {
   dispatch({ type: "update_page", value: page });
+};
+
+export const closePanel = (dispatch) => {
+  dispatch({ type: "close_panel" });
 };
 
 export const updateCurrentArticle = (article: ArticleT, dispatch) => {

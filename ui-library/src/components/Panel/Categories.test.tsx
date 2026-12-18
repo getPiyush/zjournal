@@ -15,7 +15,6 @@ describe("Categories", () => {
   test("renders a link for each category", () => {
     renderAt("/web/home", ["Product", "Design", "Engineering"]);
 
-    expect(screen.getByRole("heading", { name: "Categories" })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByRole("link", { name: "Product" })).toHaveAttribute(
       "href",
@@ -52,26 +51,21 @@ describe("Categories", () => {
     expect(screen.getByRole("link", { name: "All articles" })).not.toHaveAttribute("aria-current");
   });
 
-  test("picking a category navigates and closes the panel", async () => {
-    const closed = jest.fn();
+  test("picking a category navigates and calls onNavigate", async () => {
+    const onNavigate = jest.fn();
     render(
       <MemoryRouter initialEntries={["/web/home"]}>
-        <Categories categories={["Design"]} />
+        <Categories categories={["Design"]} onNavigate={onNavigate} />
         <Routes>
           <Route path="/web/articles" element={<p>Design articles</p>} />
           <Route path="*" element={null} />
         </Routes>
       </MemoryRouter>
     );
-    screen.getByRole("button", { name: "Close" }).addEventListener("click", closed);
-
-    const link = screen.getByRole("link", { name: "Design" });
-    // Bootstrap's dismiss handler cancels clicks on links, which stops Link from navigating.
-    expect(link).not.toHaveAttribute("data-bs-dismiss");
-    await userEvent.click(link);
+    await userEvent.click(screen.getByRole("link", { name: "Design" }));
 
     expect(screen.getByText("Design articles")).toBeInTheDocument();
-    expect(closed).toHaveBeenCalled();
+    expect(onNavigate).toHaveBeenCalled();
   });
 
   test("shows each category's icon, hidden from screen readers", () => {

@@ -1,5 +1,7 @@
 import React from "react";
-import { TopActionBox, CardImage } from "../../styles/shared";
+import { Button } from "../../ui/button";
+import { Badge, Card, CardBody, CardTitle } from "../../ui/elements";
+import { Tooltip } from "../../ui/overlays";
 
 import { parsex } from "../../utils/parserUtil";
 import { ArticleT } from "../../Types";
@@ -22,57 +24,52 @@ export default function ArticlePreview({ data, onEdit, highlight }: ArticlePrevi
 
   const getPublishedComponent = (published) => {
     if (published) {
-      return <span className="badge rounded-pill bg-success">Published</span>;
+      return <Badge pill variant="success">Published</Badge>;
     }
 
-    return <span className="badge rounded-pill bg-warning">Not Published</span>;
+    return <Badge pill variant="warning">Not Published</Badge>;
   };
 
   const getDeletedComponent = (deleted) => {
-    return deleted?<span className="badge rounded-pill bg-danger">Deleted</span>:<span></span>;
+    return deleted?<Badge pill variant="danger">Deleted</Badge>:<span></span>;
   };
 
   let breaker = false;
 
   return (
     <React.Fragment>
-      <div
-        className="card mb-3"
-        key={`key_${data.title.replace(/[^A-Z0-9]/gi, "_")}`}
-      >
-        <div className="card-body">
-          <TopActionBox>
+      <Card className="mb-4" key={`key_${data.title.replace(/[^A-Z0-9]/gi, "_")}`}>
+        <CardBody>
+          <div className="flex items-center justify-between">
             <div>{getPublishedComponent(data.published)}</div>
             <div>{getDeletedComponent(data.deleteFlag)}</div>
-            <button
-              type="button"
-              disabled={!navigator.clipboard}
-              onClick={() => {
-                navigator.clipboard.writeText(data.id).then(
-                  () => {
-                    console.log("Copy to clipboard successful");
-                  },
-                  () => {
-                    console.log("Error in copying to clipboard!");
-                  }
-                );
-              }
-              }
-              className="btn btn-outline-secondary btn-sm"
-              data-bs-toggle="tooltip"
-              data-bs-placement="right"
-              title="Click to copy to clipboard!"
-            >
-              id : {parsex(highlightHtml(data.id, highlightWordsFor(highlight, "id")))}
-            </button>
-          </TopActionBox>
-          <h5 className="card-title">{parsex(highlightHtml(data.title, highlightWordsFor(highlight, "title")))}</h5>
+            <Tooltip content="Click to copy to clipboard!" side="right">
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                disabled={!navigator.clipboard}
+                onClick={() => {
+                  navigator.clipboard.writeText(data.id).then(
+                    () => {
+                      console.log("Copy to clipboard successful");
+                    },
+                    () => {
+                      console.log("Error in copying to clipboard!");
+                    }
+                  );
+                }}
+              >
+                id : {parsex(highlightHtml(data.id, highlightWordsFor(highlight, "id")))}
+              </Button>
+            </Tooltip>
+          </div>
+          <CardTitle>{parsex(highlightHtml(data.title, highlightWordsFor(highlight, "title")))}</CardTitle>
           {data.author && (
-            <div className="card-text article-author">
+            <div className="article-author">
               By <b>{parsex(highlightHtml(data.author, highlightWordsFor(highlight, "author")))}</b>
             </div>
           )}
-          <div className="card-text">
+          <div>
             Created:<b>{getDate(data.createdAt)}</b> | Last Updated:
             <b>{getDate(data.updatedAt)}</b>
           </div>
@@ -82,21 +79,19 @@ export default function ArticlePreview({ data, onEdit, highlight }: ArticlePrevi
               return (
                 <Cover
                   key={`articlecomp_${item.componentId}`}
-                  className="card-img-top my-2 rounded"
+                  className="my-2 rounded"
                   image={typeof item.data === "string" ? item.data : item.data[0] || ""}
                   category={data.categryId}
-                  imageAs={CardImage}
+                  shape="card"
                   lazy
                 />
               );
             }
           })}
 
-          <button type="button" onClick={editArticle} className="btn btn-primary">
-            Edit
-          </button>
-        </div>
-      </div>
+          <Button onClick={editArticle}>Edit</Button>
+        </CardBody>
+      </Card>
     </React.Fragment>
   );
 }

@@ -84,8 +84,8 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
   - The form uses controlled, labelled inputs and clears only after the question is added
     (before, a failed add lost the text).
   - The list now sits outside the `<form>`.
-- ✅ **Contacts:** rows have keys. The accordion follows Bootstrap's "stay open" pattern (no
-  mismatched `data-bs-parent`). Panels start with `aria-expanded="false"` and are labelled by
+- ✅ **Contacts:** rows have keys. The accordion uses the "stay open" pattern (any number of
+  rows can be open at once). Panels start with `aria-expanded="false"` and are labelled by
   their own headers.
 - ✅ **Switching template tabs dropped edits.** The Templates page only rendered the selected
   editor, so an unsaved Home or About draft vanished when you clicked another tab. Each template

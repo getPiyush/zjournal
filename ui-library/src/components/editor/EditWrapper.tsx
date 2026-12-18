@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ComponentHover } from "./EditWrapper.styles";
+import { cn } from "../../ui/cn";
 import type { ComponentReorderHandler, DropPosition } from "../../utils/componentUtil";
 
 export const DRAG_DATA_TYPE = "application/x-zjournal-component";
@@ -50,14 +50,22 @@ export default function EditWrapper({
   };
 
   return (
-    <ComponentHover
+    <div
       role="button"
       id={id}
       onClick={componentClicked}
       draggable={draggable}
-      $draggable={draggable}
-      $dragging={dragging}
-      $dropPosition={dropPosition}
+      data-drop-position={dropPosition ?? undefined}
+      className={cn(
+        "relative hover:border hover:border-[#edb24d] hover:bg-[#d4e4e4] hover:p-2",
+        draggable && "cursor-grab active:cursor-grabbing",
+        dragging && "opacity-40",
+        // A blue bar where the dragged component would land.
+        dropPosition &&
+          "after:pointer-events-none after:absolute after:inset-x-0 after:h-1 after:rounded-sm after:bg-primary",
+        dropPosition === "before" && "after:-top-0.5",
+        dropPosition === "after" && "after:-bottom-0.5"
+      )}
       {...(draggable && {
         onDragStart,
         onDragOver,
@@ -67,6 +75,6 @@ export default function EditWrapper({
       })}
     >
       {children}
-    </ComponentHover>
+    </div>
   );
 }

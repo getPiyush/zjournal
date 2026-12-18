@@ -17,6 +17,32 @@ cd ui-library
 npm run build
 ```
 
+## Styling
+
+Components are styled with [Tailwind CSS v4](https://tailwindcss.com) utility classes, with
+[Radix UI](https://www.radix-ui.com) primitives for the interactive pieces (side sheets, the
+delete confirmation dialog, dropdown menus, tooltips) and [lucide-react](https://lucide.dev) for
+icons. There is no Bootstrap, Popper or styled-components dependency.
+
+- `src/ui/` holds the shared primitives (`Button`, `Card`, `Badge`, `Alert`, `Input`, `Select`,
+  `Check`, `Sheet`, `AlertDialog`, `DropdownMenu`, `Tooltip`, `cn`, …), all exported from the
+  package root so host apps can reuse them.
+- `src/styles/theme.css` is the design-token layer: Bootstrap-compatible breakpoints and colours,
+  a light base reset, and a few custom utilities (`container`, `switch`, `select-chevron`). It
+  also tells Tailwind to scan the library's sources (`@source`).
+
+A host that runs Tailwind itself (like `web-app`) imports the theme after Tailwind, so its build
+generates the classes the library's components use:
+
+```css
+@import "tailwindcss";
+@import "@zjournal/ui-library/dist/styles/theme.css";
+```
+
+A host without Tailwind can link the precompiled `dist/ui-library.css` instead (built by
+`npm run build:css`, part of `npm run build`). The Module Federation remote injects that
+stylesheet itself (see below).
+
 ## Micro-frontend (Module Federation)
 
 Besides the `npm run build` package output that `web-app` consumes at build time, `ui-library`
@@ -41,7 +67,11 @@ Remote name: `zjournalUiLibrary`. Exposed module: `./index` (the same barrel exp
 `src/index.ts` — every named export listed there, e.g. `Button`, `Article`, `Table`, is
 available on it).
 
-`react`, `react-dom`, `react-router-dom`, and `styled-components` are declared as shared
+The remote also injects the library's compiled Tailwind stylesheet when it loads
+(`src/mfe/remote.ts`), so a host needs no CSS from the library and no Tailwind of its own to render
+its components.
+
+`react`, `react-dom`, and `react-router-dom` are declared as shared
 singletons, so the host app should declare the same libraries as shared too (same major
 versions) to avoid duplicate copies mounting at runtime.
 
@@ -61,7 +91,6 @@ new ModuleFederationPlugin({
     react: { singleton: true },
     "react-dom": { singleton: true },
     "react-router-dom": { singleton: true },
-    "styled-components": { singleton: true },
   },
 });
 ```

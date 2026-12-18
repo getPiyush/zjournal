@@ -17,3 +17,16 @@ for (let i = 0; i < 30; i++) {
     },
   });
 }
+
+// Radix UI primitives (dropdowns, dialogs, tooltips) rely on browser APIs
+// jsdom lacks.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Object.assign(global, { ResizeObserver: global.ResizeObserver ?? ResizeObserverStub });
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};

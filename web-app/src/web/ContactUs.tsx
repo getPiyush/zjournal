@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useContact } from "../datastore/contexts/ContactContext";
 import { addContactToDB } from "../datastore/actions/ContactActions";
 import { applicationProperties } from "../ApplicationConstants";
-import { Contact, Logo } from "@zjournal/ui-library";
+import { Alert, Button, Card, Contact, Input, Label, Logo, Textarea } from "@zjournal/ui-library";
 
 export default function ContactUs() {
   const { dispatch, state: contactState } = useContact();
@@ -41,92 +41,84 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="contact-us container">
+    <div className="contact-us m-auto min-h-[93vh] w-full max-w-[450px] min-w-[200px] px-8 pt-[100px] pb-8">
       {sent ? (
-        <div className="card p-3">
+        <Card className="p-4">
           <h2>Thank you !</h2>
-          <div className="card-text p-3">
+          <div className="p-4">
             Thanks for contacting
             <br />
             <br /> <Logo subtext={`by ${applicationProperties.author}`} /> <br />
             We will get back to you soon.
           </div>
           <div>
-            <button type="button" className="btn btn-link px-0" onClick={() => setSubmitted(false)}>
+            <Button variant="link" className="px-0" onClick={() => setSubmitted(false)}>
               Send another message
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       ) : (
         <form id="contactUsForm" onSubmit={contactUsSubmitted}>
           <h4>Contact</h4>
-          <div className="row">
-            <div className="col">
-              <div className="mb-3">
-                <label htmlFor="contactNameInput" className="form-label">
+              <div className="mb-4">
+                <Label htmlFor="contactNameInput">
                   Full Name
-                </label>
-                <input
+                </Label>
+                <Input
                   type="text"
-                  className="form-control"
                   id="contactNameInput"
                   name="contact_name"
                   autoComplete="name"
                   required
                 />
               </div>
-              <div className="mb-3">
-                <label htmlFor="contactEmailInput" className="form-label">
+              <div className="mb-4">
+                <Label htmlFor="contactEmailInput">
                   Email address
-                </label>
-                <input
+                </Label>
+                <Input
                   type="email"
                   id="contactEmailInput"
                   name="contact_email"
-                  className="form-control"
                   placeholder="name@example.com"
                   autoComplete="email"
                   required
                 />
               </div>
-              <div className="mb-3">
-                <label htmlFor="contactPhoneInput" className="form-label">
-                  Phone Number <span className="text-muted small">(optional)</span>
-                </label>
-                <input
+              <div className="mb-4">
+                <Label htmlFor="contactPhoneInput">
+                  Phone Number <span className="text-sm text-muted">(optional)</span>
+                </Label>
+                <Input
                   type="tel"
                   id="contactPhoneInput"
-                  className="form-control"
                   name="contact_phone"
                   placeholder="Enter phone number"
                   autoComplete="tel"
                   minLength={7}
                 />
               </div>
-              <div className="mb-3">
-                <label htmlFor="commentsTextArea" className="form-label">
+              <div className="mb-4">
+                <Label htmlFor="commentsTextArea">
                   Comments
-                </label>
-                <textarea
-                  className="form-control"
+                </Label>
+                <Textarea
                   id="commentsTextArea"
                   name="contact_comment"
                   rows={3}
                   required
-                ></textarea>
+                />
               </div>
               {failed && (
-                <div className="alert alert-danger" role="alert">
+                <Alert variant="danger" role="alert">
                   Your message couldn't be sent. Please try again.
-                </div>
+                </Alert>
               )}
-              <div className="mb-3">
-                <button type="submit" className="btn btn-primary" disabled={sending}>
+              <div className="mb-4">
+                <Button type="submit" disabled={sending}>
                   {sending ? "Sending…" : "Submit"}
-                </button>
+                </Button>
               </div>
-            </div>
-          </div>
         </form>
       )}
     </div>

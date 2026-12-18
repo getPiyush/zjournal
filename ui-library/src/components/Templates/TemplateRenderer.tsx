@@ -1,9 +1,9 @@
-import styled from "styled-components";
-
 import { ArticleT } from "../../Types";
 import { getArticleFromId } from "../../utils/componentUtil";
 import ArticleCard from "../Home/ArticleCard";
 import HeroArticle from "../Home/HeroArticle";
+import { Card, CardBody, CardTitle, SpinnerIcon } from "../../ui/elements";
+import { cn } from "../../ui/cn";
 
 // A template line starting with "#" is a section heading ("# Latest") rather than article ids.
 const headingPattern = /^\s*#+\s*(.*)$/;
@@ -20,18 +20,6 @@ export const parseTemplateArticleIds = (dataString: string): string[] =>
     .replace(/\|/g, ",")
     .split(",")
     .filter(Boolean);
-
-// Lets the card fill its column, so every card in a row has the same height.
-const TemplateCol = styled.div`
-  display: flex;
-  /* Without this the column won't shrink below its content, so wide rows wrap. */
-  min-width: 0;
-
-  > .card {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-`;
 
 type TemplateRendererProps = {
   dataString: string;
@@ -53,32 +41,30 @@ export const TemplateRenderer = ({
       return articleLoadingCard();
     } else {
       return (
-        <div className="card border-danger mb-3">
-          <div className="card-body text-danger">
-            <h5 className="card-title">Invalid Article</h5>
-            <p className="card-text">
+        <Card className="mb-4 border-danger">
+          <CardBody className="text-danger">
+            <CardTitle>Invalid Article</CardTitle>
+            <p className="mb-0">
               The article id : <b>{id}</b> is invald/corrupt, <br />
               Please use a valid article id.
             </p>
-          </div>
-        </div>
+          </CardBody>
+        </Card>
       );
     }
   };
 
   const articleLoadingCard = () => (
-    <div className="card border-info mb-3 ">
-      <div className="card-body">
-        <div className="card-text d-flex justify-content-center">
-          <div className="m-3">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
+    <Card className="mb-4 border-info">
+      <CardBody>
+        <div className="flex justify-center">
+          <div className="m-4">
+            <SpinnerIcon className="text-primary" />
           </div>
-          <div className="m-3">Please wait while the Article gets loaded..</div>
+          <div className="m-4">Please wait while the Article gets loaded..</div>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 
   const invalidArticleFound = (articleId, flag) => {
@@ -95,7 +81,7 @@ export const TemplateRenderer = ({
         const heading = getTemplateHeading(row);
         if (heading !== null) {
           return heading ? (
-            <h4 className="template-heading mt-4 mb-3" key={`heading_${index}`}>
+            <h4 className="template-heading mt-6 mb-4 border-b border-primary/25 pb-2" key={`heading_${index}`}>
               {heading}
             </h4>
           ) : null;
@@ -103,10 +89,14 @@ export const TemplateRenderer = ({
 
         const columnData = row.split("|");
         // A lone article spans the row; several stack on phones, pair up on tablets and
-        // share the row from desktop width.
-        const colClass = columnData.length === 1 ? "col-12" : "col-12 col-md-6 col-lg";
+        // share the row from desktop width. Each card fills its column, so every card in a row has
+        // the same height.
+        const colClass = cn(
+          "flex w-full min-w-0 px-3 [&>*]:min-w-0 [&>*]:flex-auto",
+          columnData.length > 1 && "md:w-1/2 lg:w-auto lg:flex-1"
+        );
         return (
-          <div className="row" key={`row_${index}`}>
+          <div className="-mx-3 flex flex-wrap" data-columns={columnData.length} key={`row_${index}`}>
             {columnData.map((articleId, colIndex) => {
               const article = getArticleFromId(articleId, articles);
               let articleComp =
@@ -134,9 +124,9 @@ export const TemplateRenderer = ({
               if (!articleComp) return null;
 
               return (
-                <TemplateCol className={colClass} key={`col_${index}_${colIndex}_${articleId}`}>
+                <div className={colClass} key={`col_${index}_${colIndex}_${articleId}`}>
                   {articleComp}
-                </TemplateCol>
+                </div>
               );
             })}
           </div>

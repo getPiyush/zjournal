@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArticleT } from "../Types";
+import { Button } from "../ui/button";
 import ArticlePreviewWeb from "./Article/ArticlePreviewWeb";
 
 type ArticleScrollerProps = {
@@ -14,21 +15,13 @@ export const ArticleScroller = ({ articles }: ArticleScrollerProps) => {
   };
   return (
     <div className="container">
-      {sarticles.map((article, index) => (
-        <div className="row">
-          <div className="col">
-            <ArticlePreviewWeb data={article} />
-          </div>
-        </div>
+      {sarticles.map((article) => (
+        <ArticlePreviewWeb data={article} />
       ))}
-      <div className="row">
-        <div className="col">
-          <div className="d-grid gap-2">
-            <button  onClick={addArticles} className="btn btn-link" type="button">
-              Show More
-            </button>
-          </div>
-        </div>
+      <div className="grid gap-2">
+        <Button variant="link" onClick={addArticles}>
+          Show More
+        </Button>
       </div>
     </div>
   );

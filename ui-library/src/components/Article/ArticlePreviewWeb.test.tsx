@@ -56,13 +56,13 @@ describe("ArticlePreviewWeb", () => {
 
   test("starts the snippet with the paragraph's first word", () => {
     const { container } = render(<ArticlePreviewWeb data={sampleArticle} />);
-    expect(container.querySelector("div.card-text > div.card-text")).toHaveTextContent(/^A well-defined release/);
+    expect(container.querySelector('[data-slot="snippet"]')).toHaveTextContent(/^A well-defined release/);
   });
 
   test("cuts a long snippet at a word boundary", () => {
     const long = { ...sampleArticle, content: [{ componenType: "Paragraph", data: `${"word ".repeat(60)}end` }] };
     const { container } = render(<ArticlePreviewWeb data={long} />);
-    const text = container.querySelector("div.card-text > div.card-text")!.textContent!;
+    const text = container.querySelector('[data-slot="snippet"]')!.textContent!;
     expect(text).toMatch(/^word word/);
     expect(text).not.toContain("end");
     expect(text).toContain("word...");
@@ -83,7 +83,7 @@ describe("ArticlePreviewWeb", () => {
       <ArticlePreviewWeb data={sampleArticle} highlight={{ words: ["release"], field: "title" }} />
     );
     expect(container.querySelectorAll("h5 mark")).toHaveLength(1);
-    expect(container.querySelectorAll("div.card-text mark")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-slot="card-text"] mark')).toHaveLength(0);
 
     rerender(<ArticlePreviewWeb data={sampleArticle} highlight={{ words: ["release"], field: "id" }} />);
     expect(container.querySelectorAll("mark")).toHaveLength(0);

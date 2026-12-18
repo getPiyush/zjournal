@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { parsex } from "@zjournal/ui-library";
+import { ChevronDown } from "lucide-react";
+import { Button, Input, parsex } from "@zjournal/ui-library";
+import {
+  accordionBodyClasses,
+  accordionButtonClasses,
+  accordionChevronClasses,
+  accordionClasses,
+  accordionItemClasses,
+} from "../components/accordionStyles";
 import { getQnAsDB } from "../datastore/actions/QnAActions";
 import { useQnA } from "../datastore/contexts/QnAContext";
 import { applicationProperties } from "../ApplicationConstants";
@@ -60,7 +68,7 @@ export default function InterviewQA() {
     setOpenIds(allOpen ? [] : visibleQnas.map((qna) => qna.itemId));
 
   return (
-    <div className="qna container">
+    <div className="qna m-auto min-h-[93vh] w-full max-w-[1024px] min-w-[200px] px-8 pt-[100px] pb-8">
       <h4>Questions &amp; Answers</h4>
       <p className="text-muted">
         Common questions about {applicationProperties.title}: what it is, where the articles come
@@ -75,55 +83,52 @@ export default function InterviewQA() {
         <p className="text-muted">No questions have been answered yet.</p>
       ) : (
         <>
-          <div className="qna-toolbar d-flex flex-wrap align-items-center gap-2 mb-3">
+          <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
             {publishedQnas.length >= SEARCH_THRESHOLD && (
-              <input
+              <Input
                 type="search"
-                className="form-control form-control-sm qna-search"
+                className="max-w-[320px] rounded px-2 py-1 text-sm"
                 placeholder="Search questions"
                 aria-label="Search questions"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             )}
-            <button
-              type="button"
-              className="btn btn-link btn-sm ms-auto px-0"
-              onClick={toggleAll}
-              disabled={visibleQnas.length === 0}
-            >
+            <Button variant="link" size="sm" className="ml-auto px-0" onClick={toggleAll} disabled={visibleQnas.length === 0}>
               {allOpen ? "Collapse all" : "Expand all"}
-            </button>
+            </Button>
           </div>
 
           {visibleQnas.length === 0 ? (
             <p className="text-muted">No questions match “{query.trim()}”.</p>
           ) : (
-            <div className="accordion" id="qnaAccordion">
+            <div className={accordionClasses()} id="qnaAccordion">
               {visibleQnas.map((qna) => {
                 const { itemId } = qna;
                 const open = openIds.includes(itemId);
                 return (
-                  <div className="accordion-item" key={itemId}>
-                    <h5 className="accordion-header" id={`${itemId}_heading`}>
+                  <div className={accordionItemClasses} key={itemId}>
+                    <h5 className="mb-0" id={`${itemId}_heading`}>
                       <button
-                        className={`accordion-button${open ? "" : " collapsed"}`}
+                        className={accordionButtonClasses(open)}
                         type="button"
                         aria-expanded={open}
                         aria-controls={itemId}
                         onClick={() => toggle(itemId)}
                       >
-                        <span className="qna-number me-2">{qna.number}.</span>
+                        <span className="mr-2 font-semibold text-accent">{qna.number}.</span>
                         {qna.question}
+                        <ChevronDown aria-hidden="true" className={accordionChevronClasses(open)} />
                       </button>
                     </h5>
+                    {/* Closed answers are hidden on screen, but every answer prints. */}
                     <div
                       id={itemId}
-                      className={`accordion-collapse collapse${open ? " show" : ""}`}
+                      className={open ? undefined : "hidden print:block"}
                       role="region"
                       aria-labelledby={`${itemId}_heading`}
                     >
-                      <div className="accordion-body">{parsex(qna.answer)}</div>
+                      <div className={accordionBodyClasses}>{parsex(qna.answer)}</div>
                     </div>
                   </div>
                 );
@@ -133,7 +138,7 @@ export default function InterviewQA() {
         </>
       )}
 
-      <p className="qna-ask small mt-4">
+      <p className="mt-6 text-sm print:hidden">
         Didn't find what you were looking for? <Link to="/web/contactus">Ask us a question</Link>.
       </p>
     </div>

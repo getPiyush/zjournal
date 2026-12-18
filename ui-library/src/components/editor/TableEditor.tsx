@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { PaddingLR8 } from "../../styles/shared";
+import { Check, Textarea } from "../../ui/elements";
 
 import { ComponentObject } from "../../Types";
 import { Table } from "../Table";
@@ -39,30 +39,11 @@ export const TableEditor = ({ tableData, updateTableData }: ListProps) => {
 
   return (
     <React.Fragment>
-      <div className="form-check">
-        <input
-          className="form-check-input"
-          type="checkbox"
-          value=""
-          id="flexCheckDefault"
-          checked={numbered}
-          onChange={checkSelected}
-        />
-        <label className="form-check-label" htmlFor="flexCheckDefault">
-          Header (first row)?
-        </label>
-      </div>
+      <Check id="flexCheckDefault" label="Header (first row)?" checked={numbered} onChange={checkSelected} />
       <hr />
-      <PaddingLR8>
-        <textarea
-          className="form-control"
-          id="dataInputTextAres"
-          rows={10}
-          onChange={textChanged}
-        >
-          {tData}
-        </textarea>
-      </PaddingLR8>
+      <div className="px-2">
+        <Textarea id="dataInputTextAres" rows={10} onChange={textChanged} defaultValue={tData} />
+      </div>
       <hr />
       <div style={{ zoom: ".7" }}>
         <Table tableData={{ ...tableData, data: tData, numbered: numbered }} />

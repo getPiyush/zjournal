@@ -79,7 +79,11 @@ module.exports = (_env, argv) => {
         },
         {
           test: /\.css$/,
-          use: ["style-loader", "css-loader"],
+          use: [
+            "style-loader",
+            "css-loader",
+            { loader: "postcss-loader", options: { postcssOptions: { plugins: ["@tailwindcss/postcss"] } } },
+          ],
         },
       ],
     },
@@ -93,7 +97,6 @@ module.exports = (_env, argv) => {
           react: { singleton: true, requiredVersion: "18.3.1" },
           "react-dom": { singleton: true, requiredVersion: "18.3.1" },
           "react-router-dom": { singleton: true, requiredVersion: "6.21.2" },
-          "styled-components": { singleton: true },
         },
       }),
       new webpack.DefinePlugin({

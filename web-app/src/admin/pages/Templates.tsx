@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { PageTitle } from "@zjournal/ui-library";
+import { buttonClasses, cn, PageTitle } from "@zjournal/ui-library";
 import { AboutTemplate } from "./templates/AboutTemplate";
 import { HomeTemplate } from "./templates/HomeTemplate";
 import { QnATemplate } from "./templates/QnATemplate";
@@ -22,39 +22,35 @@ export default function Templates() {
 
   return (
     <div className="template container">
-      <div className="row">
-        <div className="col">
-          <PageTitle title={`Edit ${current.label} Page Template`} />
-        </div>
+      <PageTitle title={`Edit ${current.label} Page Template`} />
+      {/* Radio buttons drawn as one segmented button. */}
+      <div className="inline-flex" role="group" aria-label="Template to edit">
+        {TEMPLATES.map(({ slug, label }) => (
+          <Fragment key={slug}>
+            <input
+              type="radio"
+              className="peer sr-only"
+              name="templateMode"
+              id={`template-${slug}`}
+              autoComplete="off"
+              onChange={() => navigate(`/admin/templates/${slug}`)}
+              checked={current.slug === slug}
+            />
+            <label
+              className={cn(
+                buttonClasses({ variant: "outline-primary" }),
+                "mb-0 -ml-px rounded-none first-of-type:ml-0 first-of-type:rounded-l-md last-of-type:rounded-r-md",
+                "peer-checked:bg-primary peer-checked:text-white peer-focus-visible:z-[1] peer-focus-visible:ring-4 peer-focus-visible:ring-primary/25"
+              )}
+              htmlFor={`template-${slug}`}
+            >
+              {label}
+            </label>
+          </Fragment>
+        ))}
       </div>
-      <div className="row">
-        <div className="col">
-          <div className="btn-group" role="group" aria-label="Template to edit">
-            {TEMPLATES.map(({ slug, label }) => (
-              <Fragment key={slug}>
-                <input
-                  type="radio"
-                  className="btn-check"
-                  name="templateMode"
-                  id={`template-${slug}`}
-                  autoComplete="off"
-                  onChange={() => navigate(`/admin/templates/${slug}`)}
-                  checked={current.slug === slug}
-                />
-                <label className="btn btn-outline-primary" htmlFor={`template-${slug}`}>
-                  {label}
-                </label>
-              </Fragment>
-            ))}
-          </div>
-          <hr />
-        </div>
-      </div>
-      <div className="row">
-        <div className="col">
-          <Editor />
-        </div>
-      </div>
+      <hr />
+      <Editor />
     </div>
   );
 }

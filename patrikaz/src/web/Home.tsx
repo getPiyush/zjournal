@@ -16,17 +16,13 @@ export default function Home() {
   };
 
   return (
-    <div className="container">
-      <div className="row">
-        <div className="col">
-          <TemplateRendererView
-            invalidArticleError={invalidArticleFound}
-            dataString={jState.journal.templateData}
-            articles={articles}
-            mode="view"
-          />
-        </div>
-      </div>
+    <div className="pz:container">
+      <TemplateRendererView
+        invalidArticleError={invalidArticleFound}
+        dataString={jState.journal.templateData}
+        articles={articles}
+        mode="view"
+      />
     </div>
   );
 }

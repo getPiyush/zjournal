@@ -1,22 +1,23 @@
 import React from "react";
 
+import { Sheet, SheetContent } from "../../ui/overlays";
+
 type SidePanelProps = {
-  pageContent: React.ReactElement | null;
+  /** What the panel shows. It is open while there is content. */
+  pageContent: React.ReactElement | null | false;
+  /** Called with false when the user closes the panel (close button, Escape or a click outside). */
+  onOpenChange?: (open: boolean) => void;
+  /** Names the panel for screen readers. */
+  title?: string;
 };
 
-export default function SidePanel({ pageContent }: SidePanelProps) {
+// The editor's side panel, sliding in from the right.
+export default function SidePanelContainer({ pageContent, onOpenChange, title = "Edit component" }: SidePanelProps) {
   return (
-    <React.Fragment>
-      <div id="blogPosts">
-        <div
-          className="offcanvas offcanvas-end"
-          tabIndex={-1}
-          id="offcanvasRight"
-          aria-labelledby="offcanvasRightLabel"
-        >
-          {pageContent}
-        </div>
-      </div>
-    </React.Fragment>
+    <Sheet open={Boolean(pageContent)} onOpenChange={onOpenChange}>
+      <SheetContent title={title} hideTitle>
+        {pageContent}
+      </SheetContent>
+    </Sheet>
   );
 }

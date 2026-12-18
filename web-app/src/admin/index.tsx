@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Alert } from "@zjournal/ui-library";
 import { getJournalFromDB } from "../datastore/actions/JournalActions";
 import { useJournal } from "../datastore/contexts/JournalContext";
 import {
@@ -79,9 +80,9 @@ export default function Admin() {
   return (
     <React.Fragment>
       {!authConfig.required && (
-        <div className="alert alert-warning rounded-0 mb-0 py-1 text-center small" role="status">
+        <Alert variant="warning" className="mb-0 rounded-none py-1 text-center text-sm" role="status">
           Admin sign-in is off (development build without REACT_APP_GOOGLE_CLIENT_ID).
-        </div>
+        </Alert>
       )}
       <Header onLogout={logOut} userEmail={session?.email} />
       <AdminContainer />

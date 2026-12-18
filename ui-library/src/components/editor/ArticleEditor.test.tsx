@@ -155,4 +155,60 @@ describe("ArticleEditor", () => {
 
     expect(screen.getByDisplayValue("Loaded title")).toBeInTheDocument();
   });
+
+  const renderEditor = () =>
+    render(
+      <ArticleEditor
+        articleIn={defaultArticle}
+        defaultArticle={defaultArticle}
+        setPreview={jest.fn()}
+        availableComponents={["H2", "Paragraph"]}
+        categories={["Production", "Design"]}
+      />
+    );
+
+  test("picks the component to add from the dropdown", async () => {
+    renderEditor();
+
+    await userEvent.click(screen.getByRole("button", { name: /Select component/ }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Paragraph/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Add$/ }));
+
+    expect(screen.getByText("Click to Update Content")).toBeInTheDocument();
+  });
+
+  test("picks the category from the dropdown", async () => {
+    renderEditor();
+
+    await userEvent.click(screen.getByRole("button", { name: "Category" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Design" }));
+
+    expect(screen.getByRole("button", { name: "Category" })).toHaveTextContent("Design");
+  });
+
+  test("opens a component in the side panel, and closes it on Cancel", async () => {
+    renderEditor();
+    await userEvent.click(screen.getByRole("button", { name: /Add$/ }));
+
+    await userEvent.click(screen.getByRole("heading", { name: "Click to Update Text" }));
+    const panel = screen.getByRole("dialog", { name: "Edit component" });
+    expect(panel).toHaveTextContent("Editing h2");
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("updates a component from the side panel", async () => {
+    renderEditor();
+    await userEvent.click(screen.getByRole("button", { name: /Add$/ }));
+    await userEvent.click(screen.getByRole("heading", { name: "Click to Update Text" }));
+
+    const textarea = screen.getByDisplayValue("Click to Update Text");
+    await userEvent.clear(textarea);
+    await userEvent.type(textarea, "A new heading");
+    await userEvent.click(screen.getByRole("button", { name: "Update" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("heading", { name: "A new heading" })).toBeInTheDocument();
+  });
 });

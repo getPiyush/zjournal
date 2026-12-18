@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { Scrollable } from "./EditPrompt.styles";
-import { EditorActionColEnd, PaddingLR8 } from "../../styles/shared";
+import { useId, useState } from "react";
+import { Trash2 } from "lucide-react";
+
+import { Button } from "../../ui/button";
+import { Card, CardBody, Textarea, alertClasses } from "../../ui/elements";
 
 import { ComponentObject } from "../../Types";
-import ConfirmationButton from "./ConfirmationButton";
 import { ListEditor } from "./ListEditor";
 import { TableEditor } from "./TableEditor";
 
@@ -23,6 +24,8 @@ export default function EditPrompt({
   const [compData, setCompData] = useState(component.data);
 
   const [outComp, setOutComp] = useState(component);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleteConfirmationId = useId();
 
   const onUpdateClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     const editComponent = { ...outComp, data: compData };
@@ -40,16 +43,9 @@ export default function EditPrompt({
 
   const getDefaultComponent = () => {
     return (
-      <PaddingLR8>
-        <textarea
-          className="form-control"
-          id="dataInputTextAres"
-          rows={10}
-          onChange={dataChanged}
-        >
-          {compData}
-        </textarea>
-      </PaddingLR8>
+      <div className="px-2">
+        <Textarea id="dataInputTextAres" rows={10} onChange={dataChanged} defaultValue={compData} />
+      </div>
     );
   };
 
@@ -76,73 +72,43 @@ export default function EditPrompt({
   };
 
   return (
-    <Scrollable id="editPrompt" className="alert alert-light">
+    <div id="editPrompt" className={alertClasses("light", "overflow-y-auto")}>
       <h3>Editing {component.componenType}</h3>
       <hr />
       {getEditComponent()}
       <hr />
-      <EditorActionColEnd>
-        <button
-          type="button"
-          className="btn btn-secondary btn-md"
-          data-bs-dismiss="offcanvas"
-          onClick={onCancel}
-        >
+      <div className="flex justify-between">
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
-        </button>
-        <PaddingLR8>
-          <button
-            className="btn btn-primary btn-md btn-danger"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#deleteConfirmation"
-            aria-expanded="false"
-            aria-controls="deleteConfirmation"
-          >
-            <i className="bi bi-trash"></i>
-          </button>
-
-        </PaddingLR8>
-        <PaddingLR8>
-          <button
-            onClick={onUpdateClick}
-            type="button"
-            data-bs-dismiss="offcanvas"
-            className="btn btn-primary btn-md"
-          >
-            Update
-          </button>
-        </PaddingLR8>
-      </EditorActionColEnd>
-      <div className="collapse" id="deleteConfirmation">
-        <div className="card card-body">
-          <EditorActionColEnd />
-          <div>
-            <b>Are you sure want to delete?</b>
-          </div>
-          <br />
-          <button
-            className="btn btn-primary btn-sm"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#deleteConfirmation"
-            aria-expanded="false"
-            aria-controls="deleteConfirmation"
-          >
-            No
-          </button>
-
-          <hr />
-          <button
-            onClick={onDeleteClick}
-            type="button"
-            data-bs-dismiss="offcanvas"
-            className="btn btn-primary btn-sm btn-danger"
-          >
-            Yes
-          </button>
-        </div>
+        </Button>
+        <Button
+          variant="danger"
+          aria-label="Delete"
+          aria-expanded={confirmingDelete}
+          aria-controls={deleteConfirmationId}
+          onClick={() => setConfirmingDelete(!confirmingDelete)}
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+        </Button>
+        <Button onClick={onUpdateClick}>Update</Button>
       </div>
-    </Scrollable>
+      {confirmingDelete && (
+        <Card className="mt-2" id={deleteConfirmationId}>
+          <CardBody>
+            <div>
+              <b>Are you sure want to delete?</b>
+            </div>
+            <br />
+            <Button size="sm" onClick={() => setConfirmingDelete(false)}>
+              No
+            </Button>
+            <hr />
+            <Button variant="danger" size="sm" onClick={onDeleteClick}>
+              Yes
+            </Button>
+          </CardBody>
+        </Card>
+      )}
+    </div>
   );
 }

@@ -24,6 +24,8 @@ declare module "zjournalUiLibrary/index" {
     categories: string[];
     startDate: string;
     basePath?: string;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
   }>;
 
   export const LoadingPage: ComponentType<Record<string, never>>;

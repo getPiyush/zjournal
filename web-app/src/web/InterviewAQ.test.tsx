@@ -36,7 +36,7 @@ const qna = (id: string, question: string, published = true) => ({
 const loaded = (...value: any[]) => ({ type: "get_qnas_success", value });
 
 const questionButtons = () =>
-  screen.getAllByRole("button").filter((b) => b.classList.contains("accordion-button"));
+  screen.getAllByRole("button").filter((b) => b.getAttribute("aria-controls")?.startsWith("qna_"));
 
 describe("InterviewQA", () => {
   beforeEach(() => window.history.replaceState(null, "", "/"));
@@ -75,7 +75,8 @@ describe("InterviewQA", () => {
     fireEvent.click(first);
     expect(first).toHaveAttribute("aria-expanded", "true");
     expect(second).toHaveAttribute("aria-expanded", "false");
-    expect(document.getElementById("qna_1")).toHaveClass("show");
+    expect(document.getElementById("qna_1")).not.toHaveClass("hidden");
+    expect(document.getElementById("qna_2")).toHaveClass("hidden");
     expect(window.location.hash).toBe("#qna_1");
 
     fireEvent.click(first);

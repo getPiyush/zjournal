@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
 import {
   ArticleT,
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Select,
   ArticleSortOption,
   ArticlePreview,
   ArticlesToolbar,
@@ -29,11 +37,11 @@ const TILE_SIZES: { value: TileSize; label: string }[] = [
   { value: "large", label: "Large" },
 ];
 
-// Bootstrap grid columns per tile size: smaller tiles fit more per row.
+// Grid columns per tile size: smaller tiles fit more per row.
 const TILE_GRID_CLASSES: Record<TileSize, string> = {
-  small: "row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4",
-  medium: "row-cols-1 row-cols-md-2",
-  large: "row-cols-1",
+  small: "sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4",
+  medium: "md:grid-cols-2",
+  large: "",
 };
 
 export default function CategoryEditor() {
@@ -90,55 +98,35 @@ export default function CategoryEditor() {
   );
 
   const getCategoryDropdown = (currentCategory: string) => (
-    <div className="dropdown">
-      <button
-        className="btn btn-light btn-lg dropdown-toggle text-wrap"
-        type="button"
-        id="categoryButton"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
-      >
+    <DropdownMenu>
+      <DropdownMenuTrigger id="categoryButton" variant="light" size="lg" className="text-left whitespace-normal">
         <b>{currentCategory != "" ? currentCategory : "All"}</b>
-      </button>
-
-      <ul className="dropdown-menu" aria-labelledby="categoryButton">
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
         {state.journal.categories.map((category) => (
-          <li key={category}>
-            {/* A button, not href="#": choosing a category shouldn't touch the URL. */}
-            <button
-              type="button"
-              className={
-                category === currentCategory
-                  ? "dropdown-item active"
-                  : "dropdown-item"
-              }
-              onClick={() => setSelectedcategory(category !== "All" ? category : "")}
-            >
-              {category}
-            </button>
-          </li>
+          <DropdownMenuItem
+            key={category}
+            active={category === currentCategory}
+            onSelect={() => setSelectedcategory(category !== "All" ? category : "")}
+          >
+            {category}
+          </DropdownMenuItem>
         ))}
-      </ul>
-    </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   return (
     <div className="container">
-      <div className="row">
-        <div className="col">
-          <PageTitle title="Categories" />
-        </div>
-      </div>
-      <div className="row">
-        <div className="col-md-4">
-          {getCategoryDropdown(selectedCategory)}
-        </div>
-        <div className="col-md-4 offset-md-4 d-flex justify-content-end">
-          <div className="align-self-center"><b>{visibleArticles.length} Articles</b></div>
-          <button type="button" className="btn btn-primary btn-sm ms-3 align-self-center" onClick={newArticle}>
-            <i className="bi bi-plus-lg" />
-            &nbsp;New article
-          </button>
+      <PageTitle title="Categories" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {getCategoryDropdown(selectedCategory)}
+        <div className="flex items-center">
+          <b>{visibleArticles.length} Articles</b>
+          <Button size="sm" className="ml-4" onClick={newArticle}>
+            <Plus aria-hidden="true" className="size-4" />
+            New article
+          </Button>
         </div>
       </div>
       <ArticlesToolbar
@@ -151,29 +139,28 @@ export default function CategoryEditor() {
         showStatusFilter
         idPrefix="admin-articles"
       />
-      <div className="row mb-3 align-items-center">
-        <div className="col-auto">
-          <div className="btn-group btn-group-sm" role="group" aria-label="Tile size">
-            {TILE_SIZES.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                className={tileSize === value ? "btn btn-secondary" : "btn btn-outline-secondary"}
-                aria-pressed={tileSize === value}
-                onClick={() => setTileSize(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="inline-flex" role="group" aria-label="Tile size">
+          {TILE_SIZES.map(({ value, label }) => (
+            <Button
+              key={value}
+              variant={tileSize === value ? "secondary" : "outline-secondary"}
+              size="sm"
+              className="m-0 -ml-px rounded-none first:ml-0 first:rounded-l last:rounded-r"
+              aria-pressed={tileSize === value}
+              onClick={() => setTileSize(value)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
-        <div className="col-auto ms-auto d-flex align-items-center">
-          <label htmlFor="pageSize" className="form-label mb-0 me-2 text-nowrap">
+        <div className="ml-auto flex items-center">
+          <label htmlFor="pageSize" className="mr-2 mb-0 whitespace-nowrap">
             Per page
           </label>
-          <select
+          <Select
             id="pageSize"
-            className="form-select form-select-sm"
+            className="rounded py-1 pl-2 text-sm"
             value={pageSize}
             onChange={(event) => setPageSize(Number(event.target.value))}
           >
@@ -182,35 +169,27 @@ export default function CategoryEditor() {
                 {size}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
-      <div className="row">
-        <div className="col">
-          <hr />
-        </div>
-      </div>
-      <div className={`row g-4 ${TILE_GRID_CLASSES[tileSize]}`} data-testid="article-grid">
+      <hr />
+      <div className={cn("grid grid-cols-1 gap-6", TILE_GRID_CLASSES[tileSize])} data-testid="article-grid">
         {visibleArticles.length > 0 ? (
           pageArticles.map((article) => (
-            <div className="col admin-preview" key={article.id}>
+            <div className="admin-preview min-w-0" key={article.id}>
               <ArticlePreview data={article} onEdit={editArticle} highlight={highlight} />
             </div>
           ))
         ) : (
-          <div className="col">
-            <div>
-              {articleData?.articles?.length > 0
-                ? "No articles match your search or filters."
-                : "No article in this category"}
-            </div>
+          <div>
+            {articleData?.articles?.length > 0
+              ? "No articles match your search or filters."
+              : "No article in this category"}
           </div>
         )}
       </div>
-      <div className="row mt-4">
-        <div className="col">
-          <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
-        </div>
+      <div className="mt-6">
+        <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
       </div>
     </div>
   );

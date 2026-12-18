@@ -5,6 +5,7 @@ import Header from "./Header";
 import Content from "./Content";
 import { SidePanel } from "../remotes/uiLibraryComponents";
 import Footer from "./Footer";
+import { closePanel } from "../datastore/actions/JournalActions";
 import { useJournal } from "../datastore/contexts/JournalContext";
 import { applicationProperties } from "../ApplicationConstants";
 import type { Journal } from "../types/domain";
@@ -31,6 +32,8 @@ export default function LandingPage() {
           categories={state.journal.categories}
           startDate={applicationProperties.startDate}
           basePath=""
+          open={state.panelOpen}
+          onOpenChange={(open) => !open && closePanel(dispatch)}
         />
       </Suspense>
       <Footer />

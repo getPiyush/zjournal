@@ -102,7 +102,7 @@ describe("HeroArticle", () => {
     const { container } = render(<HeroArticle article={sampleArticle} />);
     fireEvent.error(container.querySelector("img")!);
     expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector(".col-md-7 .cover-placeholder")).toHaveTextContent(
+    expect(container.querySelector('[data-slot="card-media"] .cover-placeholder')).toHaveTextContent(
       sampleArticle.categryId
     );
   });

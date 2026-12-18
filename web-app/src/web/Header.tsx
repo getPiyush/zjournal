@@ -1,141 +1,80 @@
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, Search } from "lucide-react";
 import { Logo } from "@zjournal/ui-library";
 import { updatePage } from "../datastore/actions/JournalActions";
 import { useJournal } from "../datastore/contexts/JournalContext";
 import { applicationProperties } from "../ApplicationConstants";
+import { navBarClasses, navLinkClasses, navTogglerClasses } from "../components/navStyles";
 
-declare const bootstrap: any;
+const links = [
+  { to: "/web/home", label: "Home" },
+  { to: "/web/aboutus", label: "About" },
+  { to: "/web/contactus", label: "Contact" },
+  { to: "/web/iqa", label: "Q&A" },
+  { to: "/web/articles", label: "Search", icon: true },
+];
+
+// Categories and Archive open the side panel rather than a page.
+const panels = [
+  { page: "categories", label: "Categories" },
+  { page: "blogs", label: "Archive" },
+];
 
 export default function Header() {
-  const {dispatch} = useJournal();
+  const { dispatch } = useJournal();
   const location = useLocation().pathname;
   const navigate = useNavigate();
-  const navCollapseRef = useRef<HTMLDivElement>(null);
+  // The links fold away behind a menu button on narrow screens.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
-  const closeMobileNav = () => {
-    const collapseEl = navCollapseRef.current;
-    if (collapseEl && collapseEl.classList.contains("show")) {
-      bootstrap.Collapse.getOrCreateInstance(collapseEl).hide();
-    }
+  const openPanel = (page: string) => {
+    updatePage(page, dispatch);
+    closeMenu();
   };
 
-  const panelButtonClicked = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const buttonFlag = event.currentTarget.getAttribute("button-flag");
-    updatePage(buttonFlag, dispatch);
-    closeMobileNav();
-  };
   return (
     <header>
-      <nav className="navbar navbar-expand-md navbar-light fixed-top">
-        <div className="container-fluid">
-          <Logo
-            image="/images/patrikaz_logo_eng.jpeg"
-            subtext={`by ${applicationProperties.author}`}
-            onClick={() => navigate("/web/home")}
-          />
-          <button
-            className="btn  btn-sm navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarCollapse"
-            aria-controls="navbarCollapse"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div
-            className="collapse navbar-collapse justify-content-end"
-            id="navbarCollapse"
-            ref={navCollapseRef}
-          >
-            <ul className="navbar-nav mb-2 mb-md-0">
-              <li className="nav-item">
+      <nav className={`${navBarClasses} fixed inset-x-0 top-0 z-30`}>
+        <Logo
+          image="/images/patrikaz_logo_eng.jpeg"
+          subtext={`by ${applicationProperties.author}`}
+          onClick={() => navigate("/web/home")}
+        />
+        <button
+          className={`${navTogglerClasses} md:hidden`}
+          type="button"
+          aria-controls="navbarCollapse"
+          aria-expanded={menuOpen}
+          aria-label="Toggle navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Menu aria-hidden="true" className="size-6" />
+        </button>
+        <div className={`${menuOpen ? "block" : "hidden"} w-full md:flex md:w-auto md:justify-end`} id="navbarCollapse">
+          <ul className="m-0 mb-2 flex list-none flex-col p-0 md:mb-0 md:flex-row">
+            {links.map(({ to, label, icon }) => (
+              <li key={to}>
                 <Link
-                  className={`nav-link ${
-                    location === "/web/home" ? "active" : ""
-                  }`}
-                  aria-current="page"
-                  to="/web/home"
-                  onClick={closeMobileNav}
+                  className={`${navLinkClasses} inline-flex items-center gap-1`}
+                  aria-current={location === to ? "page" : undefined}
+                  to={to}
+                  onClick={closeMenu}
                 >
-                  Home
+                  {icon && <Search aria-hidden="true" className="size-4" />}
+                  {label}
                 </Link>
               </li>
-              <li className="nav-item">
-                <Link
-                  className={`nav-link ${
-                    location === "/web/aboutus" ? "active" : ""
-                  }`}
-                  aria-current="page"
-                  to="/web/aboutus"
-                  onClick={closeMobileNav}
-                >
-                  About
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link
-                  className={`nav-link ${
-                    location === "/web/contactus" ? "active" : ""
-                  }`}
-                  to="/web/contactus"
-                  onClick={closeMobileNav}
-                >
-                  Contact
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link
-                  className={`nav-link ${
-                    location === "/web/iqa" ? "active" : ""
-                  }`}
-                  to="/web/iqa"
-                  onClick={closeMobileNav}
-                >
-                  Q&amp;A
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link
-                  className={`nav-link ${
-                    location === "/web/articles" ? "active" : ""
-                  }`}
-                  to="/web/articles"
-                  onClick={closeMobileNav}
-                >
-                  <i className="bi bi-search me-1" aria-hidden="true"></i>Search
-                </Link>
-              </li>
-              <li className="nav-item dropdown dropstart">
-                <button
-                  type="button"
-                  className="nav-link nav-panel-button"
-                  data-bs-toggle="offcanvas"
-                  data-bs-target="#offcanvasRight"
-                  aria-controls="offcanvasRight"
-                  onClick={panelButtonClicked}
-                  button-flag="categories"
-                >
-                  Categories
+            ))}
+            {panels.map(({ page, label }) => (
+              <li key={page}>
+                <button type="button" className={navLinkClasses} aria-haspopup="dialog" onClick={() => openPanel(page)}>
+                  {label}
                 </button>
               </li>
-              <li className="nav-item">
-                <button
-                  type="button"
-                  className="nav-link nav-panel-button"
-                  data-bs-toggle="offcanvas"
-                  data-bs-target="#offcanvasRight"
-                  aria-controls="offcanvasRight"
-                  onClick={panelButtonClicked}
-                  button-flag="blogs"
-                >
-                  Archive
-                </button>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
         </div>
       </nav>
     </header>

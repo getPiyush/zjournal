@@ -1,6 +1,5 @@
-import { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { CategoryIcon, categoryHue } from "@zjournal/ui-library";
+import { CategoryIcon, categoryHue, cn } from "@zjournal/ui-library";
 
 // One line per category the journal ships with. Categories an admin adds later still get a card,
 // just without a description.
@@ -23,25 +22,34 @@ export const categoryDescriptions: Record<string, string> = {
 // its category's icon as a faint background, in the same tint the article placeholders use.
 export default function CategoryCards({ categories }: { categories: string[] }) {
   return (
-    <div className="row g-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((category) => (
-        <div className="col-12 col-sm-6 col-lg-4" key={category}>
-          <Link
-            className="category-card card h-100 text-decoration-none"
-            to={`/web/articles?categoryId=${encodeURIComponent(category)}`}
-            style={{ "--category-hue": categoryHue(category) } as CSSProperties}
+        <Link
+          key={category}
+          className={cn(
+            "category-card group relative flex h-full flex-col overflow-hidden rounded-md border border-black/[.175] bg-white text-inherit no-underline",
+            "transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:text-inherit hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)]",
+            "focus-visible:-translate-y-0.5 focus-visible:shadow-[0_4px_12px_rgba(0,0,0,0.12)] motion-reduce:transition-none"
+          )}
+          to={`/web/articles?categoryId=${encodeURIComponent(category)}`}
+        >
+          <span
+            className={cn(
+              "pointer-events-none absolute -right-3 -bottom-3 w-24 opacity-20 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full",
+              "transition-[opacity,transform] duration-150 group-hover:-rotate-6 group-hover:scale-105 group-hover:opacity-30",
+              "group-focus-visible:-rotate-6 group-focus-visible:scale-105 group-focus-visible:opacity-30 motion-reduce:transition-none"
+            )}
+            style={{ color: `hsl(${categoryHue(category)} 45% 45%)` }}
           >
-            <span className="category-card-art">
-              <CategoryIcon category={category} />
-            </span>
-            <div className="card-body">
-              <h6 className="card-title mb-1">{category}</h6>
-              {categoryDescriptions[category] && (
-                <p className="card-text small text-muted mb-0">{categoryDescriptions[category]}</p>
-              )}
-            </div>
-          </Link>
-        </div>
+            <CategoryIcon category={category} />
+          </span>
+          <div className="relative flex-auto p-4 pr-[4.5rem]">
+            <h6 className="mb-1">{category}</h6>
+            {categoryDescriptions[category] && (
+              <p className="mb-0 text-sm text-muted">{categoryDescriptions[category]}</p>
+            )}
+          </div>
+        </Link>
       ))}
     </div>
   );

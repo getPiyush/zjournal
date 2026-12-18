@@ -27,7 +27,7 @@ export default function Content() {
   }, [location]);
 
   return (
-    <main className="flex-shrink-0">
+    <main className="pz:shrink-0">
       {showLoader && (
         <Suspense fallback={null}>
           <LoadingPage />

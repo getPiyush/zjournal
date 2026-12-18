@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PageTitle } from "@zjournal/ui-library";
+import { Alert, PageTitle } from "@zjournal/ui-library";
 import { AdminSession, saveSession, sessionFromToken } from "../datastore/authSession";
 import { authConfig, isAllowedEmail } from "./authConfig";
 
@@ -92,20 +92,23 @@ export default function Login({ onLogin, message }: LoginProps) {
   }, []);
 
   return (
-    <main className="flex-shrink-0">
-      <div className="admin-login container py-5">
-        <div className="row justify-content-center">
-          <div className="col-md-6 col-lg-4 text-center">
-            <img width="64px" src="/images/zjournal_logo.png" alt="" />
+    <main className="shrink-0">
+      <div
+        className="m-0 min-h-screen max-w-[450px] min-w-[200px] px-8 pt-[100px] pb-8"
+        style={{ background: "linear-gradient(50deg, var(--zj-accent) 0%, #ffffff40 14%, #ffffff00 100%)" }}
+      >
+        <div className="flex justify-center">
+          <div className="w-full text-center">
+            <img width="64px" className="mx-auto" src="/images/zjournal_logo.png" alt="" />
             <PageTitle title="Admin Sign-in" />
             <p className="text-muted">
               Sign in with an authorized Google account to manage the journal.
             </p>
-            <div ref={buttonRef} className="d-flex justify-content-center" />
+            <div ref={buttonRef} className="flex justify-center" />
             {error && (
-              <div className="alert alert-danger mt-3" role="alert">
+              <Alert variant="danger" className="mt-4" role="alert">
                 {error}
-              </div>
+              </Alert>
             )}
           </div>
         </div>

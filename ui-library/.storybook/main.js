@@ -7,6 +7,13 @@ export default {
   framework: {
     name: getAbsolutePath("@storybook/react-vite"),
     options: {}
+  },
+
+  // Tailwind CSS, for the styles preview.js imports.
+  async viteFinal(config) {
+    const { default: tailwindcss } = await import("@tailwindcss/vite");
+    config.plugins = [...(config.plugins || []), tailwindcss()];
+    return config;
   }
 };
 

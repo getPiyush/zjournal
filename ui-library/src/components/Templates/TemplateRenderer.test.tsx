@@ -86,7 +86,7 @@ describe("TemplateRenderer", () => {
     );
     expect(screen.queryByText(/Please wait while the Article gets loaded/)).toBeNull();
     expect(screen.queryByText("Invalid Article")).toBeNull();
-    expect(container.querySelectorAll(".container > .row > div")).toHaveLength(1);
+    expect(container.querySelectorAll(".container > [data-columns] > div")).toHaveLength(1);
   });
 
   test("shows a loading card in view mode while loading", () => {
@@ -112,11 +112,11 @@ describe("TemplateRenderer", () => {
         invalidArticleError={jest.fn()}
       />
     );
-    const rows = container.querySelectorAll(".container > .row");
-    expect(rows[0].firstElementChild).toHaveClass("col-12");
-    expect(rows[0].firstElementChild).not.toHaveClass("col-md-6");
+    const rows = container.querySelectorAll(".container > [data-columns]");
+    expect(rows[0].firstElementChild).toHaveClass("w-full");
+    expect(rows[0].firstElementChild).not.toHaveClass("md:w-1/2");
     rows[1].querySelectorAll(":scope > div").forEach((col) => {
-      expect(col).toHaveClass("col-12", "col-md-6", "col-lg");
+      expect(col).toHaveClass("w-full", "md:w-1/2", "lg:flex-1");
     });
   });
 

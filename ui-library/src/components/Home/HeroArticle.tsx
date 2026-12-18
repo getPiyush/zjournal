@@ -1,8 +1,8 @@
-import { ClampedText } from "../../styles/shared";
-
 import { parsex } from "../../utils/parserUtil";
 import { ArticleT } from "../../Types";
-import { Byline, ReadLink, getArticleSummary } from "./articleCardParts";
+import { Badge, Card, CardBody, CardFooter } from "../../ui";
+import { cn } from "../../ui/cn";
+import { Byline, ReadLink, getArticleSummary, liftOnHover } from "./articleCardParts";
 import { Cover } from "./Cover";
 
 type HeroProps = {
@@ -15,33 +15,29 @@ export default function HeroArticle({ article, mode = "view" }: HeroProps) {
   const { image, excerpt } = getArticleSummary(article, 320);
 
   return (
-    <div className="card border-light mb-3 hero-article">
-      <div className="row g-0 align-items-center">
-        <div className="col-md-7">
-          <Cover className="rounded" image={image} category={article.categryId} />
+    <Card className={cn("hero-article mb-4 border-light", liftOnHover)}>
+      <div className="flex flex-wrap items-center">
+        <div className="w-full md:w-7/12" data-slot="card-media">
+          <Cover className="rounded-md" image={image} category={article.categryId} />
         </div>
-        <div className="col-md-5">
-          <div className="card-body">
+        <div className="w-full md:w-5/12">
+          <CardBody>
             <h2>{parsex(article.title)}</h2>
             <small className="article-author text-muted">
               <Byline article={article} mode={mode} />
             </small>
-            {excerpt && (
-              <ClampedText $lines={5} className="lead mt-3 mb-3">
-                {parsex(excerpt)}
-              </ClampedText>
-            )}
-            <div className={excerpt ? "" : "mt-3"}>
+            {excerpt && <div className="my-4 line-clamp-5 text-xl font-light">{parsex(excerpt)}</div>}
+            <div className={excerpt ? "" : "mt-4"}>
               <ReadLink article={article} mode={mode} />
             </div>
-          </div>
+          </CardBody>
         </div>
       </div>
       {mode === "edit" && (
-        <div className="card-footer mt-2">
-          <div className="badge bg-dark">{article.id}</div>
-        </div>
+        <CardFooter className="mt-2">
+          <Badge variant="dark">{article.id}</Badge>
+        </CardFooter>
       )}
-    </div>
+    </Card>
   );
 }

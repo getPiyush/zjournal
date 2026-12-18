@@ -56,6 +56,7 @@ describe("useJournal", () => {
     expect(result.current.state).toEqual({
       status: "success",
       journal: { title: "Fetched Journal", currentArticle: draft },
+      panelOpen: false,
     });
   });
 
@@ -70,6 +71,7 @@ describe("useJournal", () => {
     expect(result.current.state).toEqual({
       status: "success",
       journal: { title: "Updated Journal", currentArticle: defaultJournal.currentArticle },
+      panelOpen: false,
     });
   });
 
@@ -85,6 +87,28 @@ describe("useJournal", () => {
     expect(result.current.state.journal.currentArticle).toEqual(
       defaultJournal.currentArticle
     );
+  });
+
+  test("update_page opens the side panel, and close_panel hides it", () => {
+    const { result } = setup();
+    expect(result.current.state.panelOpen).toBe(false);
+
+    act(() => {
+      result.current.dispatch({ type: "update_page", value: "categories" });
+    });
+    expect(result.current.state.panelOpen).toBe(true);
+
+    // Loading the journal leaves the panel as it is.
+    act(() => {
+      result.current.dispatch({ type: "get_journal_loading" });
+    });
+    expect(result.current.state.panelOpen).toBe(true);
+
+    act(() => {
+      result.current.dispatch({ type: "close_panel" });
+    });
+    expect(result.current.state.panelOpen).toBe(false);
+    expect(result.current.state.journal.selectedPage).toBe("categories");
   });
 
   test("reset_page resets the selected page to home", () => {

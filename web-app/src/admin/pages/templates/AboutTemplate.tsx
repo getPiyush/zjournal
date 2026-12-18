@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { parsex, ConfirmationButton } from "@zjournal/ui-library";
+import { parsex, ConfirmationButton, controlClasses } from "@zjournal/ui-library";
 import { useJournal } from "../../../datastore/contexts/JournalContext";
 import { updateJournalinDB } from "../../../datastore/actions/JournalActions";
 import { useUnsavedChangesGuard } from "../../useUnsavedChangesGuard";
@@ -28,15 +28,15 @@ export const AboutTemplate = () => {
 
   return (
     <div className="admin-template-about container">
-      <div className="row">
-        <div className="col">
+      <div>
+        <div>
           {" "}
           <div>
             <h5>About Us HTML Code</h5>
           </div>
           <div>
             <textarea
-              className="form-control"
+              className={controlClasses()}
               id="dataInputTextAres"
               rows={6}
               value={htmlData}
@@ -45,8 +45,8 @@ export const AboutTemplate = () => {
           </div>
         </div>
       </div>
-      <div className="row">
-        <div className="col">
+      <div>
+        <div>
         <ConfirmationButton
               confirmationMessage="Are you sure you want to update the About page?"
               iconComp={null}
@@ -60,13 +60,12 @@ export const AboutTemplate = () => {
             <hr/>
         </div>
       </div>
-      <div className="row">
-        <div className="col">
+      <div>
+        <div>
         <div>
             <h5>About Us Preview</h5>
           </div>
-            <div className="m-3 p-3 admin-preview"
-            style={{ border: "solid 1px green" }}>
+            <div className="admin-preview m-4 border border-[green] p-4">
                 {parsex(htmlData)}
             </div>
         </div>

@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+
+import { Button } from "../../ui/button";
+import { Badge, Input, Select } from "../../ui/elements";
 import {
   ArticleFilters,
   ArticleSearchField,
@@ -83,21 +86,19 @@ export default function ArticlesToolbar({
   const panelId = `${idPrefix}-filters`;
 
   return (
-    <div className="articles-toolbar mb-3">
-      <div className="row g-2">
-        <div className="col-md">
-          <input
+    <div className="articles-toolbar mb-4">
+      <div className="grid grid-cols-2 gap-2 md:flex">
+        <div className="col-span-2 md:flex-1">
+          <Input
             type="search"
-            className="form-control"
             placeholder={SEARCH_PLACEHOLDERS[filters.field]}
             aria-label="Search articles"
             value={filters.search}
             onChange={(event) => update({ search: event.target.value })}
           />
         </div>
-        <div className="col-6 col-md-2">
-          <select
-            className="form-select"
+        <div className="md:w-1/6">
+          <Select
             aria-label="Search in"
             value={filters.field}
             onChange={(event) => update({ field: event.target.value as ArticleSearchField })}
@@ -107,11 +108,10 @@ export default function ArticlesToolbar({
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
-        <div className="col-6 col-md-2">
-          <select
-            className="form-select"
+        <div className="md:w-1/6">
+          <Select
             aria-label="Sort articles"
             value={sortBy}
             onChange={(event) => onSortChange(event.target.value as ArticleSortOption)}
@@ -120,12 +120,11 @@ export default function ArticlesToolbar({
             <option value="oldest">Oldest first</option>
             <option value="title-asc">Title A-Z</option>
             <option value="title-desc">Title Z-A</option>
-          </select>
+          </Select>
         </div>
         {pageSizeOptions && onPageSizeChange && (
-          <div className="col-6 col-md-auto">
-            <select
-              className="form-select"
+          <div className="md:w-auto">
+            <Select
               aria-label="Articles per page"
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
@@ -135,13 +134,12 @@ export default function ArticlesToolbar({
                   {size} per page
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
         {onTileSizeChange && (
-          <div className="col-6 col-md-auto">
-            <select
-              className="form-select"
+          <div className="md:w-auto">
+            <Select
               aria-label="Tile size"
               value={tileSize}
               onChange={(event) => onTileSizeChange(event.target.value as ArticleTileSize)}
@@ -151,49 +149,47 @@ export default function ArticlesToolbar({
                   {TILE_SIZE_LABELS[size]}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
         {hasFilterPanel && (
-          <div className="col-md-auto d-grid">
-            <button
-              type="button"
-              className={`text-nowrap ${extraFilters > 0 ? "btn btn-secondary" : "btn btn-outline-secondary"}`}
+          <div className="col-span-2 grid md:w-auto">
+            <Button
+              variant={extraFilters > 0 ? "secondary" : "outline-secondary"}
+              className="m-0 whitespace-nowrap"
               aria-expanded={showFilters}
               aria-controls={panelId}
               onClick={() => setShowFilters(!showFilters)}
             >
-              Filters{extraFilters > 0 && <span className="badge bg-light text-dark ms-1">{extraFilters}</span>}
-            </button>
+              Filters{extraFilters > 0 && <Badge variant="light" className="ml-1">{extraFilters}</Badge>}
+            </Button>
           </div>
         )}
       </div>
 
       {showFilters && hasFilterPanel && (
-        <div className="row g-2 mt-1 align-items-end" id={panelId}>
+        <div className="mt-1 grid grid-cols-2 items-end gap-2 md:grid-cols-4" id={panelId}>
           {showDateFilter && (
             <>
-              <div className="col-6 col-md-3">
-                <label htmlFor={`${idPrefix}-from`} className="form-label small mb-1">
+              <div>
+                <label htmlFor={`${idPrefix}-from`} className="mb-1 text-sm">
                   From
                 </label>
-                <input
+                <Input
                   type="date"
                   id={`${idPrefix}-from`}
-                  className="form-control"
                   value={filters.from}
                   max={filters.to || undefined}
                   onChange={(event) => update({ from: event.target.value })}
                 />
               </div>
-              <div className="col-6 col-md-3">
-                <label htmlFor={`${idPrefix}-to`} className="form-label small mb-1">
+              <div>
+                <label htmlFor={`${idPrefix}-to`} className="mb-1 text-sm">
                   To
                 </label>
-                <input
+                <Input
                   type="date"
                   id={`${idPrefix}-to`}
-                  className="form-control"
                   value={filters.to}
                   min={filters.from || undefined}
                   onChange={(event) => update({ to: event.target.value })}
@@ -202,27 +198,26 @@ export default function ArticlesToolbar({
             </>
           )}
           {showStatusFilter && (
-            <div className="col-6 col-md-3">
-              <label htmlFor={`${idPrefix}-status`} className="form-label small mb-1">
+            <div>
+              <label htmlFor={`${idPrefix}-status`} className="mb-1 text-sm">
                 Status
               </label>
-              <select
+              <Select
                 id={`${idPrefix}-status`}
-                className="form-select"
                 value={filters.status}
                 onChange={(event) => update({ status: event.target.value as ArticleStatusFilter })}
               >
                 <option value="any">Any</option>
                 <option value="published">Published</option>
                 <option value="draft">Draft</option>
-              </select>
+              </Select>
             </div>
           )}
         </div>
       )}
 
       {hasActiveFilters(filters) && (
-        <div className="d-flex align-items-center mt-2 small">
+        <div className="mt-2 flex items-center text-sm">
           {shownCount !== undefined && (
             <span className="text-muted" role="status">
               {totalCount !== undefined
@@ -230,13 +225,14 @@ export default function ArticlesToolbar({
                 : `${shownCount} ${shownCount === 1 ? "article" : "articles"} found`}
             </span>
           )}
-          <button
-            type="button"
-            className="btn btn-link btn-sm ms-auto"
+          <Button
+            variant="link"
+            size="sm"
+            className="ml-auto"
             onClick={() => onFiltersChange({ ...emptyArticleFilters, field: filters.field })}
           >
             Clear filters
-          </button>
+          </Button>
         </div>
       )}
     </div>

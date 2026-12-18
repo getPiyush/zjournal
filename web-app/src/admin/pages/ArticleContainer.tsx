@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArticleT, Article, ArticleEditor, SaveButton, PageTitle } from "@zjournal/ui-library";
+import { History, Pencil } from "lucide-react";
+import { ArticleT, Alert, Article, ArticleEditor, Button, SaveButton, PageTitle } from "@zjournal/ui-library";
 import { useArticle } from "../../datastore/contexts/ArticleContext";
 import { useJournal } from "../../datastore/contexts/JournalContext";
 import { addArticleToDB, updateArticleinDB } from "../../datastore/actions/ArticleActions";
@@ -117,57 +118,47 @@ export default function ArticleContainer({
 
   return (
     <div id="article_editor" className="editor container">
-      <div className="row">
-        <div className="col">
-          <PageTitle title="Article Editor" />{" "}
-        </div>
-      </div>
+      <PageTitle title="Article Editor" />{" "}
       {restorable && (
-        <div className="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
-          <span className="me-auto">
-            <i className="bi bi-clock-history me-2" />
+        <Alert variant="warning" className="flex flex-wrap items-center gap-2" role="alert">
+          <span className="mr-auto">
+            <History aria-hidden="true" className="mr-2 inline size-4 align-[-0.125em]" />
             You have unsaved changes to this article from{" "}
             {new Date(restorable.savedAt).toLocaleString()}.
           </span>
-          <button type="button" className="btn btn-warning btn-sm" onClick={restoreDraft}>
+          <Button size="sm" className="border-warning bg-warning text-dark hover:border-[#ffca2c] hover:bg-[#ffca2c]" onClick={restoreDraft}>
             Restore unsaved changes
-          </button>
-          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={discardDraft}>
+          </Button>
+          <Button variant="outline-secondary" size="sm" onClick={discardDraft}>
             Discard
-          </button>
-        </div>
+          </Button>
+        </Alert>
       )}
-      <div className="row">
-        <div className="col">
-          {editMode && (
-            <ArticleEditor
-              key={editorKey}
-              articleIn={article}
-              setPreview={showPreview}
-              defaultArticle={defaultArticle}
-              availableComponents={jState.journal?.components ?? []}
-              categories={jState.journal?.categories ?? []}
-              savedArticle={savedArticle}
-              onChange={setDraft}
-            />
-          )}
-          {!editMode && (
-            <React.Fragment>
-              <div className="top-action-box">
-                <SaveButton article={article} onSave={onSave} />
-                <button
-                  className="btn btn-primary btn-sm"
-                  onClick={hidePreview}
-                >
-                  <i className="bi bi-pencil"></i>&nbsp;&nbsp;Edit
-                </button>
-              </div>
-              <hr />
-              <Article article={article} status="success" disableTextSelect={properties.disableTextSelect} />
-            </React.Fragment>
-          )}
-        </div>
-      </div>
+      {editMode && (
+        <ArticleEditor
+          key={editorKey}
+          articleIn={article}
+          setPreview={showPreview}
+          defaultArticle={defaultArticle}
+          availableComponents={jState.journal?.components ?? []}
+          categories={jState.journal?.categories ?? []}
+          savedArticle={savedArticle}
+          onChange={setDraft}
+        />
+      )}
+      {!editMode && (
+        <React.Fragment>
+          <div>
+            <SaveButton article={article} onSave={onSave} />
+            <Button size="sm" onClick={hidePreview}>
+              <Pencil aria-hidden="true" className="size-4" />
+              Edit
+            </Button>
+          </div>
+          <hr />
+          <Article article={article} status="success" disableTextSelect={properties.disableTextSelect} />
+        </React.Fragment>
+      )}
     </div>
   );
 }

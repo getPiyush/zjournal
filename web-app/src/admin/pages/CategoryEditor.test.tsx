@@ -90,7 +90,8 @@ describe("CategoryEditor", () => {
       { route: "/admin/categories" }
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Art" }));
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Art" }));
 
     expect(getArticlesBycategory).toHaveBeenLastCalledWith(expect.any(Function), "Art");
     expect(router.state.location.pathname + router.state.location.hash).toBe("/admin/categories");
@@ -187,16 +188,16 @@ describe("CategoryEditor", () => {
     const grid = screen.getByTestId("article-grid");
 
     expect(screen.getByRole("button", { name: "Small" })).toHaveAttribute("aria-pressed", "true");
-    expect(grid).toHaveClass("row-cols-xl-4");
+    expect(grid).toHaveClass("xl:grid-cols-4");
 
     await user.click(screen.getByRole("button", { name: "Medium" }));
-    expect(grid).toHaveClass("row-cols-md-2");
-    expect(grid).not.toHaveClass("row-cols-xl-4");
+    expect(grid).toHaveClass("md:grid-cols-2");
+    expect(grid).not.toHaveClass("xl:grid-cols-4");
     expect(screen.getByRole("button", { name: "Medium" })).toHaveAttribute("aria-pressed", "true");
 
     await user.click(screen.getByRole("button", { name: "Large" }));
-    expect(grid).toHaveClass("row-cols-1");
-    expect(grid).not.toHaveClass("row-cols-md-2");
+    expect(grid).toHaveClass("grid-cols-1");
+    expect(grid).not.toHaveClass("md:grid-cols-2");
   });
 
   describe("search and filters", () => {

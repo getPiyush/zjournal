@@ -152,12 +152,17 @@ describe("Articles", () => {
     test("lays the tiles out by size, and offers a choice only when the caller handles it", async () => {
       const { container, unmount } = renderServer();
       expect(screen.queryByRole("combobox", { name: "Tile size" })).toBeNull();
-      expect(container.querySelectorAll(".col-md-6:not(.col-lg-4)")).toHaveLength(2);
+      const mediumGrid = container.querySelector('[data-tile-size="medium"]')!;
+      expect(mediumGrid.children).toHaveLength(2);
+      expect(mediumGrid).toHaveClass("md:grid-cols-2");
+      expect(mediumGrid).not.toHaveClass("lg:grid-cols-3");
       unmount();
 
       const onTileSizeChange = jest.fn();
       const view = renderServer({ tileSize: "large", onTileSizeChange });
-      expect(view.container.querySelectorAll(".col-12")).toHaveLength(2);
+      const largeGrid = view.container.querySelector('[data-tile-size="large"]')!;
+      expect(largeGrid.children).toHaveLength(2);
+      expect(largeGrid).not.toHaveClass("md:grid-cols-2");
       const select = screen.getByRole("combobox", { name: "Tile size" });
       expect(select).toHaveValue("large");
       await userEvent.selectOptions(select, "small");

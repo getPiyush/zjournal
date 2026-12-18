@@ -1,21 +1,9 @@
+import { SpinnerIcon } from "../ui/elements";
+
 export const Spinner = () => {
   return (
-    <div
-      className="justify-content-center"
-      style={{
-        marginTop: "70px",
-        padding: "8px",
-        float: "right",
-        backgroundColor: "#9fa3a7",
-        color: "white"
-      }}
-    >
-      <div
-        className="spinner-border spinner-border-sm"
-        role="status"
-      >
-        <span className="sr-only"></span>
-      </div>
+    <div className="float-right mt-[70px] flex items-center bg-[#9fa3a7] p-2 text-white">
+      <SpinnerIcon size="sm" label="" />
       &nbsp; <b>Getting content..</b>
     </div>
   );
