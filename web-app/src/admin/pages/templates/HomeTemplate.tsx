@@ -4,6 +4,9 @@ import { useJournal } from "../../../datastore/contexts/JournalContext";
 import { updateJournalinDB } from "../../../datastore/actions/JournalActions";
 import TemplateRendererView from "../../../components/TemplateRendererView";
 import { applicationProperties } from "../../../ApplicationConstants";
+import { useUnsavedChangesGuard } from "../../useUnsavedChangesGuard";
+
+const UNSAVED_CHANGES_MESSAGE = "You have unsaved changes to the Home template. Leave without saving them?";
 
 // Row layout for auto-generated templates: 1 hero article, then rows of 3/5/5
 // bar-separated articles, ranked by analytics view count (most-read first).
@@ -29,6 +32,12 @@ export const HomeTemplate = () => {
   const [previewDraft, setTemplateData] = useState<string | null>(null);
   const textData = textDraft ?? templateData;
   const updatedTemplateData = previewDraft ?? templateData;
+  // Edited (or previewed) but not saved yet. Switching templates or pages then asks first.
+  useUnsavedChangesGuard(
+    (textDraft !== null && textDraft !== templateData) ||
+      (previewDraft !== null && previewDraft !== templateData),
+    UNSAVED_CHANGES_MESSAGE
+  );
   const [invalidArticles, setInvalidArticles] = useState([]);
   const [autoGenerating, setAutoGenerating] = useState(false);
   const [autoGenerateError, setAutoGenerateError] = useState(null);

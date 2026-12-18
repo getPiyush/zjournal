@@ -1,82 +1,58 @@
-import { useState } from "react";
+import { Fragment } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { PageTitle } from "@zjournal/ui-library";
 import { AboutTemplate } from "./templates/AboutTemplate";
 import { HomeTemplate } from "./templates/HomeTemplate";
 import { QnATemplate } from "./templates/QnATemplate";
 
-const templateModeInit: "Home" | "About" | "QnA" = "Home";
+// Each template has its own URL (/admin/templates/home, …). Switching is then a navigation, so
+// the unsaved-changes guard in the Home and About editors asks before their draft is dropped.
+const TEMPLATES = [
+  { slug: "home", label: "Home", Editor: HomeTemplate },
+  { slug: "about", label: "About", Editor: AboutTemplate },
+  { slug: "qna", label: "QnA", Editor: QnATemplate },
+] as const;
 
 export default function Templates() {
-  const [templateMode, setTemplateMode] = useState(templateModeInit);
+  const { mode } = useParams();
+  const navigate = useNavigate();
+  const current = TEMPLATES.find(({ slug }) => slug === mode) ?? TEMPLATES[0];
+  const { Editor } = current;
 
   return (
     <div className="template container">
       <div className="row">
         <div className="col">
-          <PageTitle title={`Edit ${templateMode} Page Template`} />
+          <PageTitle title={`Edit ${current.label} Page Template`} />
         </div>
       </div>
       <div className="row">
         <div className="col">
-          <div
-            className="btn-group"
-            role="group"
-            aria-label="Basic radio toggle button group"
-          >
-            <input
-              type="radio"
-              className="btn-check"
-              name="btnradio"
-              id="btnradio1"
-              autoComplete="off"
-              onChange={() => {
-                setTemplateMode("Home");
-              }}
-              checked={templateMode === "Home"}
-            />
-            <label className="btn btn-outline-primary" htmlFor="btnradio1">
-              Home
-            </label>
-
-            <input
-              type="radio"
-              className="btn-check"
-              name="btnradio"
-              id="btnradio2"
-              autoComplete="off"
-              onChange={() => {
-                setTemplateMode("About");
-              }}
-              checked={templateMode === "About"}
-            />
-            <label className="btn btn-outline-primary" htmlFor="btnradio2">
-              About
-            </label>
-
-            <input
-              type="radio"
-              className="btn-check"
-              name="btnradio"
-              id="btnradio3"
-              autoComplete="off"
-              onChange={() => {
-                setTemplateMode("QnA");
-              }}
-              checked={templateMode === "QnA"}
-            />
-            <label className="btn btn-outline-primary" htmlFor="btnradio3">
-              QnA
-            </label>
+          <div className="btn-group" role="group" aria-label="Template to edit">
+            {TEMPLATES.map(({ slug, label }) => (
+              <Fragment key={slug}>
+                <input
+                  type="radio"
+                  className="btn-check"
+                  name="templateMode"
+                  id={`template-${slug}`}
+                  autoComplete="off"
+                  onChange={() => navigate(`/admin/templates/${slug}`)}
+                  checked={current.slug === slug}
+                />
+                <label className="btn btn-outline-primary" htmlFor={`template-${slug}`}>
+                  {label}
+                </label>
+              </Fragment>
+            ))}
           </div>
           <hr />
         </div>
       </div>
       <div className="row">
         <div className="col">
-          {templateMode === "Home" && <HomeTemplate/>}
-          {templateMode === "About" && <AboutTemplate/>}
-          {templateMode === "QnA" && <QnATemplate/>}
+          <Editor />
         </div>
       </div>
     </div>

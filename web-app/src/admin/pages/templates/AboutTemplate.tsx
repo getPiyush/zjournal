@@ -2,6 +2,9 @@ import { useState } from "react";
 import { parsex, ConfirmationButton } from "@zjournal/ui-library";
 import { useJournal } from "../../../datastore/contexts/JournalContext";
 import { updateJournalinDB } from "../../../datastore/actions/JournalActions";
+import { useUnsavedChangesGuard } from "../../useUnsavedChangesGuard";
+
+const UNSAVED_CHANGES_MESSAGE = "You have unsaved changes to the About page. Leave without saving them?";
 
 export const AboutTemplate = () => {
   const { dispatch, state: jState } = useJournal();
@@ -12,6 +15,7 @@ export const AboutTemplate = () => {
   // loaded), but the length check below requires a string.
   const [draft, setDraft] = useState<string | null>(null);
   const htmlData = draft ?? aboutUs ?? "";
+  useUnsavedChangesGuard(draft !== null && draft !== (aboutUs ?? ""), UNSAVED_CHANGES_MESSAGE);
 
   const dataChanged = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     // @todoo add validation

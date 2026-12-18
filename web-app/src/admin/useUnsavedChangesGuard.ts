@@ -3,7 +3,8 @@ import { useBlocker } from "react-router-dom";
 
 // While `dirty`, asks before leaving: in-app navigation (links, back/forward) via useBlocker, and
 // closing or reloading the tab via beforeunload (the browser shows its own generic prompt there).
-export function useUnsavedChangesGuard(dirty: boolean, message: string) {
+// `onDiscard` runs when the admin confirms leaving, i.e. chooses to drop the changes.
+export function useUnsavedChangesGuard(dirty: boolean, message: string, onDiscard?: () => void) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty &&
@@ -13,6 +14,7 @@ export function useUnsavedChangesGuard(dirty: boolean, message: string) {
   useEffect(() => {
     if (blocker.state !== "blocked") return;
     if (window.confirm(message)) {
+      onDiscard?.();
       blocker.proceed();
     } else {
       blocker.reset();

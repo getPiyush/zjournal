@@ -56,7 +56,7 @@ export default function AdminContainer() {
         {showLoader && <Spinner />}
         <Routes>
           <Route path="categories" element={<CategoryEditor />} />
-          <Route path="templates" element={<Templates />} />
+          <Route path="templates/:mode?" element={<Templates />} />
           <Route path="contacts" element={<Contacts />} />
           <Route path="purge" element={<Purge />} />
 

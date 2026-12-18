@@ -87,6 +87,21 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
 - ✅ **Contacts:** rows have keys. The accordion follows Bootstrap's "stay open" pattern (no
   mismatched `data-bs-parent`). Panels start with `aria-expanded="false"` and are labelled by
   their own headers.
+- ✅ **Switching template tabs dropped edits.** The Templates page only rendered the selected
+  editor, so an unsaved Home or About draft vanished when you clicked another tab. Each template
+  now has its own URL (`/admin/templates/home`, `/about`, `/qna`), and the Home and About editors
+  use the unsaved-changes guard, which asks before switching tabs or leaving the page.
+- ✅ **The editor kept asking after updating an existing article.** `SaveButton` stamps a new
+  `updatedAt` on the saved copy, so the pre-save draft never matched it again. The editor now
+  continues with the saved copy.
+- ⬜ **Saves overwrite each other.** A journal save sends the whole journal and an article save is
+  a plain PUT, so the last save wins: a Home template save from a stale tab quietly reverts an
+  About change made in another tab (or by another admin). Add a version check (`If-Match` on a
+  `version`/`updatedAt`, 409 on mismatch) on all four backends, or send only the changed field.
+- ⬜ **Smaller issues:** `HomeTemplate` sets state from a callback that runs while the preview
+  renders; its invalid-IDs card puts a `<ul>` inside a `<p>` and has unkeyed `<li>`s; Purge's
+  per-row button stays enabled during a request; Contacts shows "N Total" while loading or after
+  an error.
 - ✅ **Errors are hidden.** Fixed in two parts:
   - The actions never checked the HTTP status. A 404 or 500 response was decrypted and
     dispatched as success, with the error body treated as data. The new
@@ -126,6 +141,24 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
   `/articles&…` with no `?` when no author was given.
   - ✅ The home page template's fetch-by-id now goes through the server's public view, so a
     flagged or unpublished article placed there no longer shows.
+- ✅ **Unsaved article edits survive a sign-out.** The editor backs up unsaved edits to
+  `localStorage` ([draftStorage.ts](../web-app/src/admin/draftStorage.ts)), per article. Opening
+  the article again offers "Restore unsaved changes" or "Discard". This covers what the guard
+  can't stop: the one-hour session expiry, a crash, or closing the tab anyway. The backup is
+  dropped on save, on Discard, and when the admin confirms leaving without saving. Note that it
+  stays in the browser's storage until then, so an unpublished draft can remain on a shared
+  computer.
+- ⬜ **Categories aren't manageable.** The "Categories" page is really the article list, and
+  there's no way to add, rename or remove a category or an editor block type
+  (`journal.components`) without editing `db.json`. Rename the page to **Articles** and add a
+  Categories manager with article counts. Renaming a category has to update its articles, so plan
+  it with the `categryId` migration (§4).
+- ⬜ **Dashboard** as the landing page: drafts, articles on the purge list, new contacts, the
+  most-read articles from analytics, and recent edits.
+- ⬜ **Record who changed what:** have the server set `updatedBy` from the verified token's email,
+  and show it on the cards.
+- ⬜ **Purge retention:** record `deletedAt` when an article is flagged, show it, and optionally
+  purge automatically after N days.
 - ⬜ **Contacts:** delete or archive, mark as read, search, pagination, and a `mailto:` link.
 - ⬜ **Q&A:** edit in place, reorder, and a published toggle (today `published: true` is
   hard-coded).
@@ -144,6 +177,18 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
 - ⬜ Turn the five copy-pasted `<Link>`s in [Header.tsx](../web-app/src/admin/Header.tsx) into a
   routes array mapped through `NavLink`. Today `aria-current="page"` is set on every link. Do the
   same for the radio buttons in [Templates.tsx](../web-app/src/admin/pages/Templates.tsx).
+- ⬜ **Editor routing:** use `/admin/articles/new` and `/admin/articles/:id`, loaded from the URL,
+  instead of `journal.currentArticle` plus `?id=` and the `getValidatedArticle` fallback.
+- ⬜ **Stop sharing one article list between pages.** Categories, Purge and the editor all use the
+  same `ArticleContext`, which is why Purge filters for `deleteFlag` and the editor tracks its
+  save with a ref and status strings. A per-page data hook (or TanStack Query) removes this.
+- ⬜ **Server-side search for the admin list.** The list downloads a whole category and filters in
+  the browser, although `searchArticlesAPI` (with `total`) exists. Also keep category, search,
+  sort and page in the URL, so returning from the editor doesn't reset them.
+- ⬜ Route the Home template's "Auto generate" analytics call through `httpClient` and
+  `notifications` instead of a bare `fetch`.
+- ⬜ There's no ESLint setup in `web-app` at all. Add it with the `react-hooks` and `jsx-a11y`
+  plugins (the latter flags the header logo's missing `alt` and the brand's `href="#"`).
 - ⬜ Fix incomplete `useEffect` dependency arrays (`AdminContainer`, `index.tsx`), and enable the
   `react-hooks/exhaustive-deps` lint rule.
 - ⬜ Remove unused imports, the commented-out code in `HomeTemplate` and the loose `any` types.
@@ -183,13 +228,19 @@ feedback, the §2 bugs, and the purge/restore loop with "New article".
    - ⬜ Test a real sign-in (§5)
    - ⬜ Data cleanup: delete `adminDetails` and the old `currentArticle` from the `db.json`
      files, and retire `backupdata.php` (§1)
-2. **Stop the backends drifting apart** (medium): shared contract tests, then end-to-end tests (§5)
-3. **Admin features** (§3)
+2. **Stop losing work**
+   - ✅ Unsaved-changes guard on the templates, with a URL per template (§2)
+   - ✅ Local backup of unsaved article edits (§3)
+   - ⬜ Version checks so saves don't overwrite each other (§2)
+3. **Stop the backends drifting apart** (medium): shared contract tests, then end-to-end tests (§5)
+4. **Admin structure** (§4): editor routes, per-page data, server-side search and URL state
+5. **Admin features** (§3)
    - Categories: published/draft filter and one-click "move to purge list" (small)
    - Contacts: delete/archive, mark read, search, pagination, `mailto:` (medium)
    - Q&A: edit in place, reorder, published toggle (medium)
    - Home template visual picker (large)
+   - Articles/Categories split with a Categories manager, dashboard, `updatedBy`, purge retention
    - Small fixes: stale Editor tab, analytics link, About validation
-4. **Code health** (§4), with the `categryId` migration as its own planned piece of work
-5. **Security, later:** move the encryption key out of source or drop the envelope (§1), and
+6. **Code health** (§4), with the `categryId` migration as its own planned piece of work
+7. **Security, later:** move the encryption key out of source or drop the envelope (§1), and
    renew sessions silently (§6)
