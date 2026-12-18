@@ -8,10 +8,13 @@ jest.mock("../../datastore/actions/ArticleActions", () => ({
 
 import ArticleContainer from "./ArticleContainer";
 import { renderWithProviders } from "../../testUtils/renderWithProviders";
-import { addArticleToDB } from "../../datastore/actions/ArticleActions";
+import { addArticleToDB, updateArticleinDB } from "../../datastore/actions/ArticleActions";
 import { defaultArticle } from "../../ApplicationConstants";
 
 describe("admin ArticleContainer", () => {
+  // Edits are backed up to localStorage; start every test without a leftover backup.
+  beforeEach(() => localStorage.clear());
+
   test("starts in edit mode for a new article", () => {
     renderWithProviders(<ArticleContainer inArticle={defaultArticle} setOutArticle={jest.fn()} />, {
       route: "/admin/editor",
@@ -118,6 +121,104 @@ describe("admin ArticleContainer", () => {
       await act(() => router.navigate("/admin/categories"));
       expect(confirmSpy).not.toHaveBeenCalled();
       expect(router.state.location.pathname).toBe("/admin/categories");
+    });
+  });
+
+  describe("local backup of unsaved edits", () => {
+    const article = { ...defaultArticle, id: "a-1", title: "Saved title", origin: "server" as const };
+    const renderArticle = () =>
+      renderWithProviders(<ArticleContainer inArticle={article} setOutArticle={jest.fn()} />, {
+        route: "/admin/editor?id=a-1",
+      });
+    const titleBox = () => screen.getByPlaceholderText("This is a sample title");
+
+    test("offers no restore when there's no backup", () => {
+      renderArticle();
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
+    });
+
+    test("restores edits left behind by an earlier visit (e.g. the session expired)", async () => {
+      const first = renderArticle();
+      await userEvent.type(titleBox(), " edited");
+      // The editor disappears without the admin choosing to leave, as on sign-out.
+      first.unmount();
+
+      renderArticle();
+      expect(titleBox()).toHaveValue("Saved title");
+      await userEvent.click(screen.getByRole("button", { name: /Restore unsaved changes/ }));
+
+      expect(titleBox()).toHaveValue("Saved title edited");
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
+    });
+
+    test("discarding drops the backup", async () => {
+      const first = renderArticle();
+      await userEvent.type(titleBox(), " edited");
+      first.unmount();
+
+      const second = renderArticle();
+      await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+      expect(titleBox()).toHaveValue("Saved title");
+      second.unmount();
+
+      renderArticle();
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
+    });
+
+    test("leaving on purpose drops the backup", async () => {
+      const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
+      const { router, unmount } = renderArticle();
+      await userEvent.type(titleBox(), " edited");
+
+      await act(() => router.navigate("/admin/categories"));
+      unmount();
+      confirmSpy.mockRestore();
+
+      renderArticle();
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
+    });
+
+    test("creating a new article drops its backup", async () => {
+      (addArticleToDB as jest.Mock).mockImplementation((dispatch, created) => {
+        dispatch({ type: "add_article_loading" });
+        dispatch({ type: "add_article_success", value: created });
+      });
+      const renderNew = () =>
+        renderWithProviders(<ArticleContainer inArticle={defaultArticle} setOutArticle={jest.fn()} />, {
+          route: "/admin/editor",
+        });
+      const first = renderNew();
+      await userEvent.type(titleBox(), "Brand new");
+      await userEvent.click(screen.getByRole("button", { name: /Add$/ }));
+      await userEvent.click(screen.getByRole("button", { name: /Preview/ }));
+      await userEvent.click(screen.getByRole("button", { name: /Add Article/ }));
+      first.unmount();
+
+      renderNew();
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
+    });
+
+    test("saving drops the backup", async () => {
+      (updateArticleinDB as jest.Mock).mockImplementation((dispatch, saved) => {
+        dispatch({ type: "update_article_loading" });
+        dispatch({ type: "update_article_success", value: saved });
+      });
+      const first = renderArticle();
+      await userEvent.type(titleBox(), " edited");
+      // Preview needs some content.
+      await userEvent.click(screen.getByRole("button", { name: /Add$/ }));
+      await userEvent.click(screen.getByRole("button", { name: /Preview/ }));
+      await userEvent.click(screen.getByRole("button", { name: /Update Article/ }));
+      expect(updateArticleinDB).toHaveBeenCalledTimes(1);
+      // Nothing is left unsaved, so leaving doesn't ask.
+      const confirmSpy = jest.spyOn(window, "confirm");
+      await act(() => first.router.navigate("/admin/categories"));
+      expect(confirmSpy).not.toHaveBeenCalled();
+      confirmSpy.mockRestore();
+      first.unmount();
+
+      renderArticle();
+      expect(screen.queryByRole("button", { name: /Restore unsaved changes/ })).not.toBeInTheDocument();
     });
   });
 });

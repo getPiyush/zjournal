@@ -47,7 +47,7 @@ export default function Header({ onLogout, userEmail }: HeaderProps) {
             <li className="nav-item">
               <Link
                 className={`nav-link ${
-                  location === "/admin/templates" ? "active" : ""
+                  location.startsWith("/admin/templates") ? "active" : ""
                 }`}
                 aria-current="page"
                 to="/admin/templates"

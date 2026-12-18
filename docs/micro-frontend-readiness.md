@@ -23,7 +23,7 @@ So today, "micro-frontend" and "shared component library" are being used interch
 | Runtime globals | ✅ Clean. No `localStorage`/`fetch`/`axios` calls inside `ui-library` — components are presentational, not data-fetching. |
 | React/ReactDOM/Router | ✅ Already peer dependencies (`ui-library/package.json` — `react >=18`, `react-dom >=18`, `react-router-dom >=6`), not bundled. This is the right foundation for avoiding duplicate-React issues under either a library or a federation model. |
 | **CSS** | ❌ Coupled. Only 2 components ship their own CSS (`Button/button.css`, `Loader/LoadingPage.css`). Everything else (`.blog-header-logo`, `.logo-image`, `.admin`, `.sub-header`, etc.) is defined in `web-app/src/styles.css` and only reaches the DOM because `App.tsx` imports it. A `ui-library` component rendered outside `web-app` today would be unstyled. |
-| **Bootstrap** | ❌ Coupled. ~10 components use Bootstrap classes/attributes (`btn`, `nav`, `data-bs-toggle`, etc. — e.g. `ArticleScroller.tsx`, `ArticleEditor.tsx`, `Blogs.tsx`). Bootstrap CSS/JS is loaded via CDN `<link>`/`<script>` tags in `web-app/public/index.html`, not shipped with the library. Any standalone consumer of `ui-library` must independently know to load Bootstrap 5.1.3. |
+| **Bootstrap** | ❌ Coupled. ~10 components use Bootstrap classes/attributes (`btn`, `nav`, `data-bs-toggle`, etc. — e.g. `ArticleScroller.tsx`, `ArticleEditor.tsx`, `Blogs.tsx`). The host app bundles Bootstrap CSS/JS from npm (`web-app/src/vendor.ts`, pinned in `web-app/package.json`); it isn't shipped with the library (Storybook loads the same packages in `.storybook/preview.js`). Any standalone consumer of `ui-library` must independently know to load Bootstrap 5.1.3. |
 | Public API surface | ⚠️ Wide and mixed. `ui-library/src/index.ts` exports ~30 symbols spanning two unrelated domains in one flat namespace: public-reader components (`ArticleScroller`, `Logo`, `Table`) and admin/editor internals (`ArticleEditor`, `TableEditor`, `SidePanelContainer`, `ConfirmationButton`), plus shared `Types` and utility functions. A micro-frontend needs a deliberately small, versioned contract — this is currently "export everything." |
 
 ## 3. What's actually required, by category
@@ -38,7 +38,7 @@ So today, "micro-frontend" and "shared component library" are being used interch
 
 ### Style isolation
 - Move component-owned styles into `ui-library` itself (co-located CSS/CSS Modules, or CSS-in-JS) instead of relying on `web-app/src/styles.css`.
-- Decide the Bootstrap story: either bundle/scope Bootstrap inside `ui-library`, or make it an explicit documented peer requirement of the remote (current de-facto state, just undocumented and CDN-pinned).
+- Decide the Bootstrap story: either bundle/scope Bootstrap inside `ui-library`, or make it an explicit documented peer requirement of the remote (current de-facto state, just undocumented; the host pins it in its package.json).
 - Without one of the above, the remote is not self-contained — it silently depends on whatever the host happens to load first.
 
 ### Versioning & deployment
