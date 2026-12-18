@@ -104,7 +104,23 @@ python3 -m venv .venv
 | `--delay` | `0.5` | Polite per-domain delay, in seconds, between requests |
 | `--seen-file` | `./seen_urls.json` | Tracks article URLs already generated across runs, to avoid duplicates |
 | `--no-dedupe` | off | Disable duplicate avoidance against `--seen-file`, `--db`, and an existing `--output` |
+| `--log-file` | `./generation_log.json` | Records each run's date and the articles it generated (id, title, category, source link). See "Generation history" below |
 | `-v` / `--verbose` | off | Info-level logging (which links were found, fetch failures, etc.) |
+
+## Generation history
+
+Every generate run appends an entry to `--log-file` (default `./generation_log.json`, not
+committed): when it ran, the local date, the file it wrote, and each new article's id, title,
+category and source URL. A run that found nothing new is recorded too, with no articles. The
+admin panel's Article Generator page shows it on its **Generation history** tab, as a drilldown: one row per date with the number of
+runs and articles per category; clicking a date lists that day's articles grouped by category,
+each linking to its source (and to the editor, when the run wrote a backend's db.json).
+
+Articles generated before the log existed can be added, dated by their `updatedAt`:
+
+```sh
+.venv/bin/python -m article_generator.generation_log --backfill generated_articles.json
+```
 
 ## Migrating into db.json
 
@@ -162,6 +178,41 @@ target, since those can legitimately differ per backend and this toolchain doesn
 resolved to `server/<name>/db.json`) or an explicit path. Safe to re-run — a target already
 matching the source's articles is reported as "already in sync" and left untouched.
 
+## Generator server
+
+`article_generator/server` is a small FastAPI app behind the admin panel's **Article Generator**
+page (`/admin/generator`; see the root README's "Using the Generator UI"). It runs the three
+commands above. It doesn't reimplement them: each run is the real CLI in a child process
+(`.venv/bin/python -m <module> <args>`), started in this directory with an argument list and
+never through a shell.
+
+```sh
+.venv/bin/pip install -r requirements.txt     # fastapi, uvicorn, PyJWT are for the server
+ZJOURNAL_ENV=development .venv/bin/python -m article_generator.server [--host] [--port 4500]
+# or, from the repo root: npm run article-generator:server
+```
+
+| Route | What it does |
+| --- | --- |
+| `GET /generator/options` | The option spec for `generate`, `migrate` and `sync`, built from each command's argparse parser (`server/spec.py`). A new flag shows up in the UI on its own. `spec.py` only adds labels, minimums and which options depend on each other |
+| `POST /generator/runs` | `{"command": "generate", "options": {"websites": "...", "max_per_site": 8}}` → `202` with the run. Options are keyed by argparse dest. Anything not in the spec, of the wrong type, out of range, or a path that isn't a `.json` file inside the repo is a `400 INVALID_OPTIONS` with per-option `details`. A run already going is `409 RUN_IN_PROGRESS` |
+| `GET /generator/runs/{id}?since=N` | The run's `status` (`running`/`succeeded`/`failed`), `exitCode`, `durationMs`, `argv`, log lines from index `N` on (`nextSince` is the next `N`), and `created`: the new articles in the file it wrote |
+| `POST /generator/websites-file` | `{"filename": "...", "data": {...}}`: a websites-by-category file uploaded from the page (up to 1 MB). Checked in full before anything is written: every category needs a unique `categoryId` (no commas) and a non-empty `websites` list, every site an `http(s)` `url` not listed elsewhere in the file, and `name` / `invalid` (when given) a non-empty string / a boolean. A file that fails is `400 INVALID_FILE`, nothing saved, with each problem (up to 20) in `details` keyed by where it is, e.g. `categories[2].websites[0].url`. A valid file is saved as `uploads/<filename>.json` (name reduced to letters, digits, `.`, `_`, `-`; an upload with the same name replaces it; `uploads/` isn't committed). Answers with `path` (the saved file, for `--categories-file`) and `categories`: each `categoryId` with its sites (`name`, `url`, `invalid`) |
+| `GET /generator/history` | One row per date generate ran (from `generation_log.json`), newest first: `runs`, `articles`, and `categories` with a count each |
+| `GET /generator/history/{date}` | The articles generated on `date` (`YYYY-MM-DD`), grouped by category, each with `sourceUrl`, `ranAt`, the repo-relative `path` it was written to and its `backend`. `404` if nothing ran that day |
+| `GET /health` | Liveness, no sign-in needed |
+
+Every route but `/health` needs an admin's Google ID token (`Authorization: Bearer ...`), checked
+the same way as the API backends (`ZJOURNAL_GOOGLE_CLIENT_ID`, `ZJOURNAL_ADMIN_EMAILS`). Without
+them the server only starts with `ZJOURNAL_ENV=development`. Responses are plain JSON, with no
+`ezjData` envelope. Only set options are passed, as `--flag=value`, so the CLI's defaults apply
+to the rest.
+
+`tests/fixtures/generator_spec.json` is a snapshot of the spec, and
+`tests/fixtures/generator_argv_cases.json` pairs options with the argv they must produce. Both
+`tests/test_server.py` and web-app's `args.test.ts` check against them. After changing a CLI flag,
+refresh the snapshot (the command is in `test_server.py`).
+
 ## Notes / limitations
 
 - Article-link discovery is heuristic (prefers `<article>` tags and headline elements, falls
@@ -181,5 +232,5 @@ matching the source's articles is reported as "already in sync" and left untouch
 Pure-logic unit tests (no network) live in `tests/`:
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m unittest discover -s tests -v    # or, from the repo root: npm run test:generator
 ```

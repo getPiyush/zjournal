@@ -54,6 +54,146 @@ main > .container {
   font-family: "Source Serif 4", sans-serif;
 }
 
+/* Article Generator page: the command preview and the run's log. */
+.admin .generator-command,
+.admin .generator-log {
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.admin .generator-log {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.admin .generator-log-stderr {
+  color: var(--color-danger-emphasis);
+}
+
+/* Generation history: a date's articles, grouped by category, under its row. */
+.admin .generation-day ul {
+  margin-bottom: 0;
+}
+
+/* A category's chip in the "By category" column: its tint and icon, clickable. */
+.admin .generation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0.35rem 0.35rem 0;
+  padding: 0.15rem 0.3rem 0.15rem 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: hsl(var(--category-hue, 210) 45% 28%);
+  background: hsl(var(--category-hue, 210) 70% 94%);
+  border: 1px solid hsl(var(--category-hue, 210) 45% 80%);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.admin .generation-chip svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: hsl(var(--category-hue, 210) 45% 45%);
+  transition: transform 0.15s ease;
+}
+
+.admin .generation-chip:hover,
+.admin .generation-chip:focus-visible {
+  background: hsl(var(--category-hue, 210) 70% 89%);
+  border-color: hsl(var(--category-hue, 210) 45% 65%);
+  transform: translateY(-1px);
+}
+
+.admin .generation-chip:hover svg,
+.admin .generation-chip:focus-visible svg {
+  transform: rotate(-8deg) scale(1.15);
+}
+
+.admin .generation-chip.active {
+  color: #fff;
+  background: hsl(var(--category-hue, 210) 45% 40%);
+  border-color: hsl(var(--category-hue, 210) 45% 40%);
+}
+
+.admin .generation-chip.active svg {
+  color: #fff;
+}
+
+.admin .generation-count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  font-size: 0.75em;
+  font-weight: 600;
+  text-align: center;
+  color: #fff;
+  background: hsl(var(--category-hue, 210) 45% 40%);
+  border-radius: 999px;
+}
+
+.admin .generation-chip.active .generation-count {
+  color: hsl(var(--category-hue, 210) 45% 30%);
+  background: #fff;
+}
+
+/* A date's articles in one category: a tinted card with the icon faint behind it. */
+.admin .generation-category {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 4.5rem 10px 12px;
+  background: hsl(var(--category-hue, 210) 70% 97%);
+  border: 1px solid hsl(var(--category-hue, 210) 45% 85%);
+  border-left: 4px solid hsl(var(--category-hue, 210) 45% 50%);
+  border-radius: 6px;
+}
+
+.admin .generation-category > :not(.generation-category-art) {
+  position: relative;
+}
+
+.admin .generation-category-art {
+  position: absolute;
+  right: -0.75rem;
+  bottom: -0.75rem;
+  width: 5.5rem;
+  color: hsl(var(--category-hue, 210) 45% 45%);
+  opacity: 0.16;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.admin .generation-category-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin .generation-category:hover .generation-category-art {
+  opacity: 0.28;
+  transform: rotate(-6deg) scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin .generation-chip,
+  .admin .generation-chip svg,
+  .admin .generation-category-art {
+    transition: none;
+  }
+
+  .admin .generation-chip:hover,
+  .admin .generation-chip:focus-visible {
+    transform: none;
+  }
+}
+
 /** Print just the content, without the site chrome. */
 @media print {
   header,

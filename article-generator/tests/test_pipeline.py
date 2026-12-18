@@ -380,5 +380,17 @@ class SiteStatusTests(unittest.TestCase):
             self.assertEqual(count_invalid(path, only_categories=["Nonexistent"]), 0)
 
 
+
+class CliAppendTests(unittest.TestCase):
+    def test_append_without_db_fails_before_touching_seen_file(self):
+        from article_generator.cli import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            seen = Path(tmp) / "seen.json"
+            code = main(["--websites", "https://example.com", "--append", "--seen-file", str(seen)])
+            self.assertEqual(code, 1)
+            self.assertFalse(seen.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

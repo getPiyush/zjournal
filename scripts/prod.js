@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-// Serves the production build + an API backend together, in production mode.
+// Serves the production build + an API backend + the article generator's server together, in
+// production mode. Like the backends, the generator server refuses to start without admin auth
+// configured (ZJOURNAL_GOOGLE_CLIENT_ID, ZJOURNAL_ADMIN_EMAILS).
 // Usage: npm run prod -- --backend=node|java|python   (php has no production mode)
 const { spawn } = require("child_process");
 const { backendCommand, parseFlags } = require("./lib/backends");
@@ -15,7 +17,11 @@ try {
   process.exit(1);
 }
 
-const commands = ["npm run prodrun", `npm run server -- --backend=${backend} --prod`];
+const commands = [
+  "npm run prodrun",
+  `npm run server -- --backend=${backend} --prod`,
+  "npm run article-generator:server:prod",
+];
 
 const child = spawn("npx", ["concurrently", ...commands], { stdio: "inherit" });
 child.on("exit", (code) => process.exit(code ?? 0));

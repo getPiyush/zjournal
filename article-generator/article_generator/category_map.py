@@ -14,7 +14,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
+from urllib.parse import urlparse
 
 
 @dataclass
@@ -23,6 +24,82 @@ class CategorySite:
     name: str
     url: str
     invalid: bool = False
+
+
+MAX_PROBLEMS = 20
+
+
+def websites_file_problems(payload: Any) -> List[Dict[str, str]]:
+    """Everything wrong with a parsed websites-by-category file, as [{"key", "message"}] where
+    `key` says where (e.g. "categories[2].websites[0].url"); empty when it's valid. Stricter than
+    load_categorized_websites, which skips bad entries: a file uploaded from the admin page is
+    checked in full, so a typo is reported instead of silently browsing fewer sites."""
+    problems: List[Dict[str, str]] = []
+
+    def problem(key: str, message: str) -> None:
+        problems.append({"key": key, "message": f"{key}: {message}" if key else message})
+
+    if not isinstance(payload, dict):
+        problem("", 'The file must be a JSON object like {"categories": [...]}')
+        return problems
+    if "categories" not in payload:
+        hint = " (this looks like an articles file, not a websites file)" if "articles" in payload else ""
+        problem("", f'The file has no "categories" list{hint}')
+        return problems
+    categories = payload["categories"]
+    if not isinstance(categories, list):
+        problem("categories", "must be a list")
+        return problems
+    if not categories:
+        problem("categories", "is empty: add at least one category")
+
+    seen_categories: Set[str] = set()
+    seen_urls: Dict[str, str] = {}
+    for i, entry in enumerate(categories):
+        where = f"categories[{i}]"
+        if not isinstance(entry, dict):
+            problem(where, 'must be an object like {"categoryId": "...", "websites": [...]}')
+            continue
+
+        category_id = entry.get("categoryId")
+        if not isinstance(category_id, str) or not category_id.strip():
+            problem(f"{where}.categoryId", "is missing or empty")
+        elif "," in category_id:
+            problem(f"{where}.categoryId", f"{category_id!r} can't contain a comma (--categories is comma-separated)")
+        elif category_id.strip() in seen_categories:
+            problem(f"{where}.categoryId", f"{category_id!r} is listed more than once")
+        else:
+            seen_categories.add(category_id.strip())
+
+        websites = entry.get("websites")
+        if not isinstance(websites, list):
+            problem(f"{where}.websites", "is missing or isn't a list")
+            continue
+        if not websites:
+            problem(f"{where}.websites", "is empty: add at least one website")
+
+        for j, site in enumerate(websites):
+            at = f"{where}.websites[{j}]"
+            if not isinstance(site, dict):
+                problem(at, 'must be an object like {"name": "...", "url": "https://..."}')
+                continue
+            url = site.get("url")
+            if not isinstance(url, str) or not url.strip():
+                problem(f"{at}.url", "is missing or empty")
+            else:
+                parsed = urlparse(url.strip())
+                if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                    problem(f"{at}.url", f"{url!r} isn't an http(s) URL")
+                elif url.strip() in seen_urls:
+                    problem(f"{at}.url", f"{url!r} is already listed at {seen_urls[url.strip()]}")
+                else:
+                    seen_urls[url.strip()] = at
+            if "name" in site and (not isinstance(site["name"], str) or not site["name"].strip()):
+                problem(f"{at}.name", "must be a non-empty string when given")
+            if "invalid" in site and not isinstance(site["invalid"], bool):
+                problem(f"{at}.invalid", "must be true or false")
+
+    return problems[:MAX_PROBLEMS]
 
 
 def load_categorized_websites(

@@ -2,11 +2,11 @@
   "meta": {
     "version": 1,
     "createdAt": "2026-08-29T00:00:00.000Z",
-    "updatedAt": "2026-10-27T02:33:17.006Z"
+    "updatedAt": "2026-10-27T03:09:27.916Z"
   },
   "applications": {
     "web-app": {
-      "totalViews": 547,
+      "totalViews": 554,
       "articles": {
         "yaowvy2iu0hzpob": {
           "views": 14,
@@ -462,12 +462,12 @@
           "lastViewedAt": "2026-10-27T00:33:15.767Z"
         },
         "3uy7x8ryasv0da8": {
-          "views": 9,
+          "views": 10,
           "title": "Automation and testing with Chrome",
           "category": "Software Development",
           "author": "Chrome for Developers Blog",
           "firstViewedAt": "2026-10-27T00:53:42.291Z",
-          "lastViewedAt": "2026-10-27T02:30:49.279Z"
+          "lastViewedAt": "2026-10-27T03:08:26.471Z"
         },
         "91w9hoczrfnm3y5": {
           "views": 2,
@@ -612,6 +612,54 @@
           "author": "Math with Bad Drawings",
           "firstViewedAt": "2026-10-27T02:33:17.006Z",
           "lastViewedAt": "2026-10-27T02:33:17.006Z"
+        },
+        "xkc2otkoh8btqfh": {
+          "views": 1,
+          "title": "Case studies",
+          "category": "Software Development",
+          "author": "web.dev Blog",
+          "firstViewedAt": "2026-10-27T03:07:22.870Z",
+          "lastViewedAt": "2026-10-27T03:07:22.870Z"
+        },
+        "ay8xla9nc5xa9jz": {
+          "views": 1,
+          "title": "Enable Resizable BAR On Unsupported Motherboards",
+          "category": "Engineering",
+          "author": "Hackaday",
+          "firstViewedAt": "2026-10-27T03:07:54.695Z",
+          "lastViewedAt": "2026-10-27T03:07:54.695Z"
+        },
+        "dr0dyzxu2rh0qa2": {
+          "views": 1,
+          "title": "The more we rely on tech, the more we deskill our bodies",
+          "category": "Philosophy",
+          "author": "Melanie Challenger",
+          "firstViewedAt": "2026-10-27T03:08:26.614Z",
+          "lastViewedAt": "2026-10-27T03:08:26.614Z"
+        },
+        "odu1kkf5geb6r5s": {
+          "views": 1,
+          "title": "Beating the break-even point with autonomous quantum error correction",
+          "category": "Physics",
+          "author": "Nature Physics",
+          "firstViewedAt": "2026-10-27T03:08:45.560Z",
+          "lastViewedAt": "2026-10-27T03:08:45.560Z"
+        },
+        "gx2wptjeudj10qt": {
+          "views": 1,
+          "title": "Museums in Milwaukee, St. Petersburg Offer Monet in World Series Wager",
+          "category": "Art",
+          "author": "Leigh Anne Miller",
+          "firstViewedAt": "2026-10-27T03:08:59.751Z",
+          "lastViewedAt": "2026-10-27T03:08:59.751Z"
+        },
+        "cur019muyrdbdth": {
+          "views": 1,
+          "title": "I Replaced My Daily Coffee With Mushroom Coffee—Here’s How It Affected My Energy and Blood Pressure",
+          "category": "Psychology",
+          "author": "Verywell",
+          "firstViewedAt": "2026-10-27T03:09:27.916Z",
+          "lastViewedAt": "2026-10-27T03:09:27.916Z"
         }
       },
       "authors": {
@@ -756,10 +804,11 @@
           ]
         },
         "Verywell": {
-          "views": 8,
+          "views": 9,
           "articles": [
             "kkskvgx3sty9y62",
-            "la2ezpz1nsiiveo"
+            "la2ezpz1nsiiveo",
+            "cur019muyrdbdth"
           ]
         },
         "Olimpiu Pop": {
@@ -775,16 +824,17 @@
           ]
         },
         "Chrome for Developers Blog": {
-          "views": 10,
+          "views": 11,
           "articles": [
             "3uy7x8ryasv0da8",
             "6es6uza2g3r120h"
           ]
         },
         "Leigh Anne Miller": {
-          "views": 2,
+          "views": 3,
           "articles": [
-            "91w9hoczrfnm3y5"
+            "91w9hoczrfnm3y5",
+            "gx2wptjeudj10qt"
           ]
         },
         "Mack DeGeurin AI AI-powered": {
@@ -871,11 +921,35 @@
           "articles": [
             "4rndr0gy1xe8pf7"
           ]
+        },
+        "web.dev Blog": {
+          "views": 1,
+          "articles": [
+            "xkc2otkoh8btqfh"
+          ]
+        },
+        "Hackaday": {
+          "views": 1,
+          "articles": [
+            "ay8xla9nc5xa9jz"
+          ]
+        },
+        "Melanie Challenger": {
+          "views": 1,
+          "articles": [
+            "dr0dyzxu2rh0qa2"
+          ]
+        },
+        "Nature Physics": {
+          "views": 1,
+          "articles": [
+            "odu1kkf5geb6r5s"
+          ]
         }
       },
       "categories": {
         "Philosophy": {
-          "views": 78
+          "views": 79
         },
         "History": {
           "views": 10
@@ -884,10 +958,10 @@
           "views": 66
         },
         "Art": {
-          "views": 94
+          "views": 95
         },
         "Psychology": {
-          "views": 35
+          "views": 36
         },
         "Technology": {
           "views": 70
@@ -896,7 +970,7 @@
           "views": 12
         },
         "Software Development": {
-          "views": 30
+          "views": 32
         },
         "general": {
           "views": 105
@@ -908,7 +982,10 @@
           "views": 9
         },
         "Physics": {
-          "views": 3
+          "views": 4
+        },
+        "Engineering": {
+          "views": 1
         }
       }
     },
@@ -8213,6 +8290,83 @@
       "articleTitle": "Oxbridge of America",
       "category": "Mathematics",
       "author": "Math with Bad Drawings",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "e7193926-0ee4-49ad-bca2-e63aca2c1192",
+      "timestamp": "2026-10-27T03:07:22.870Z",
+      "application": "web-app",
+      "articleId": "xkc2otkoh8btqfh",
+      "articleTitle": "Case studies",
+      "category": "Software Development",
+      "author": "web.dev Blog",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "082b38c0-711f-49e7-8210-8e270ef22dc5",
+      "timestamp": "2026-10-27T03:07:54.695Z",
+      "application": "web-app",
+      "articleId": "ay8xla9nc5xa9jz",
+      "articleTitle": "Enable Resizable BAR On Unsupported Motherboards",
+      "category": "Engineering",
+      "author": "Hackaday",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "68cb74cc-6c33-4cf1-a995-dd8983a57c70",
+      "timestamp": "2026-10-27T03:08:26.471Z",
+      "application": "web-app",
+      "articleId": "3uy7x8ryasv0da8",
+      "articleTitle": "Automation and testing with Chrome",
+      "category": "Software Development",
+      "author": "Chrome for Developers Blog",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "7e11b03f-2291-43bc-8717-9aeab6b5af24",
+      "timestamp": "2026-10-27T03:08:26.614Z",
+      "application": "web-app",
+      "articleId": "dr0dyzxu2rh0qa2",
+      "articleTitle": "The more we rely on tech, the more we deskill our bodies",
+      "category": "Philosophy",
+      "author": "Melanie Challenger",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "1636ed97-d0dd-4c40-b668-dda897341abc",
+      "timestamp": "2026-10-27T03:08:45.560Z",
+      "application": "web-app",
+      "articleId": "odu1kkf5geb6r5s",
+      "articleTitle": "Beating the break-even point with autonomous quantum error correction",
+      "category": "Physics",
+      "author": "Nature Physics",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "a673f1a6-a541-4364-bbc8-6e26c1d29c83",
+      "timestamp": "2026-10-27T03:08:59.751Z",
+      "application": "web-app",
+      "articleId": "gx2wptjeudj10qt",
+      "articleTitle": "Museums in Milwaukee, St. Petersburg Offer Monet in World Series Wager",
+      "category": "Art",
+      "author": "Leigh Anne Miller",
+      "ip": "127.0.0.1",
+      "location": null
+    },
+    {
+      "id": "7e6e1ec4-f5d8-4e2a-8ade-a001c0e2595c",
+      "timestamp": "2026-10-27T03:09:27.916Z",
+      "application": "web-app",
+      "articleId": "cur019muyrdbdth",
+      "articleTitle": "I Replaced My Daily Coffee With Mushroom Coffee—Here’s How It Affected My Energy and Blood Pressure",
+      "category": "Psychology",
+      "author": "Verywell",
       "ip": "127.0.0.1",
       "location": null
     }

@@ -12,6 +12,7 @@ import CategoryEditor from "./pages/CategoryEditor";
 import { Contacts } from "./pages/Contacts";
 import { Purge } from "./pages/Purge";
 import Templates from "./pages/Templates";
+import ArticleGenerator from "./pages/generator/ArticleGenerator";
 
 export default function AdminContainer() {
   const { state: jState, dispatch } = useJournal();
@@ -59,6 +60,7 @@ export default function AdminContainer() {
           <Route path="templates/:mode?" element={<Templates />} />
           <Route path="contacts" element={<Contacts />} />
           <Route path="purge" element={<Purge />} />
+          <Route path="generator" element={<ArticleGenerator />} />
 
           <Route
             path="editor"

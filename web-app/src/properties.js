@@ -10,6 +10,11 @@ const defaultServerUrl =
 const defaultAnalyticsUrl =
   typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:4400` : "http://localhost:4400";
 
+// The article generator's server (article-generator/article_generator/server), which only the
+// admin panel's Article Generator page talks to. Overridable via REACT_APP_GENERATOR_URL.
+const defaultGeneratorUrl =
+  typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:4500` : "http://localhost:4500";
+
 export const properties = {
     title: "My Journey by Piyush Praharaj",
     author: "Piyush Praharaj",
@@ -108,4 +113,5 @@ export const properties = {
     // analytics service - keep this stable even if `title` above changes.
     applicationName: "web-app",
     analyticsUrl: process.env.REACT_APP_ANALYTICS_URL || defaultAnalyticsUrl,
+    generatorUrl: process.env.REACT_APP_GENERATOR_URL || defaultGeneratorUrl,
   };
