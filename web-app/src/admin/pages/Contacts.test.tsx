@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 jest.mock("../../datastore/actions/ContactActions", () => ({
@@ -21,7 +21,7 @@ describe("admin Contacts", () => {
     expect(screen.getByRole("heading", { name: /1 Total/ })).toBeInTheDocument();
   });
 
-  test("shows a visitor's comment as plain text, never as HTML", async () => {
+  test("opens a contact to show a visitor's comment as plain text, never as HTML", async () => {
     const comment = '<img src="x" onerror="alert(1)"><b>hi</b>\nsecond line';
     (getContactsDB as jest.Mock).mockImplementation((dispatch) =>
       dispatch({
@@ -38,22 +38,22 @@ describe("admin Contacts", () => {
       );
     });
 
-    const commentBox = screen.getByText(/second line/);
+    // Collapsed panels say so; a closed panel's text isn't in the page.
+    const toggle = screen.getByRole("button", { name: /Eve/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(/second line/)).toBeNull();
+
+    // Opening shows the panel, labelled by its own header.
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(panel).toHaveAttribute("role", "region");
+    expect(document.getElementById(panel.getAttribute("aria-labelledby")!)).toContainElement(toggle);
+
+    const commentBox = within(panel).getByText(/second line/);
     expect(commentBox.textContent).toBe(comment);
     expect(commentBox).toHaveStyle({ whiteSpace: "pre-wrap" });
     expect(commentBox.querySelector("img, b")).toBeNull();
-
-    // Collapsed panels say so, and each panel is labelled by its own header.
-    const toggle = screen.getByRole("button", { name: /Eve/ });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
-    expect(document.getElementById(panel.getAttribute("aria-labelledby")!)).toContainElement(toggle);
-    expect(panel).toHaveAttribute("hidden");
-
-    // Opens without closing the others.
-    await userEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(panel).not.toHaveAttribute("hidden");
     expect(document.querySelector("img")).toBeNull();
   });
 });

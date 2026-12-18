@@ -151,7 +151,7 @@ export const HomeTemplate = () => {
   const showToasts = () => (
     <div className="fixed right-0 bottom-0 z-[11] p-4">
       <Card className="mb-4 border-danger">
-        <div className="border-b border-black/[.175] bg-black/[.03] px-4 py-2">Invalid Article ID(s)</div>
+        <div className="border-b border-border bg-surface-muted px-4 py-2">Invalid Article ID(s)</div>
         <CardBody className="text-danger">
           <div className="mb-2">
             <b>Following Article IDs are invalid</b>

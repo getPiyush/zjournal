@@ -2,15 +2,6 @@
 /* The ui-library's theme (colours, breakpoints, base styles) and the classes its components use. */
 @import "@zjournal/ui-library/dist/styles/theme.css";
 
-:root {
-  --zj-accent: #1f76a8;
-  --zj-border: rgb(13 110 253 / 25%);
-  --zj-surface: #ffffff;
-  --zj-surface-muted: #f8f8f8;
-  --zj-text-muted: #6c757d;
-  --zj-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
 @layer base {
   body {
     font-family: "Source Serif 4", sans-serif;

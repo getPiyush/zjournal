@@ -95,7 +95,10 @@ export default function Login({ onLogin, message }: LoginProps) {
     <main className="shrink-0">
       <div
         className="m-0 min-h-screen max-w-[450px] min-w-[200px] px-8 pt-[100px] pb-8"
-        style={{ background: "linear-gradient(50deg, var(--zj-accent) 0%, #ffffff40 14%, #ffffff00 100%)" }}
+        style={{
+          background:
+            "linear-gradient(50deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-surface) 25%, transparent) 14%, transparent 100%)",
+        }}
       >
         <div className="flex justify-center">
           <div className="w-full text-center">

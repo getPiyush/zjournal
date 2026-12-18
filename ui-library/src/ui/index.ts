@@ -37,3 +37,17 @@ export {
   DropdownMenuItem,
   Tooltip,
 } from "./overlays";
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./accordion";
+export { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastClose } from "./toast";
+export type { ToastVariant } from "./toast";
+export {
+  ThemeMenu,
+  useTheme,
+  applyTheme,
+  readThemePreference,
+  resolveTheme,
+  setThemePreference,
+  themeInitScript,
+  THEME_STORAGE_KEY,
+} from "./theme";
+export type { ThemePreference } from "./theme";

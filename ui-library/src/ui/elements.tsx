@@ -11,7 +11,7 @@ export const Card = React.forwardRef<HTMLDivElement, DivProps>(({ className, ...
   <div
     ref={ref}
     className={cn(
-      "relative flex min-w-0 flex-col break-words rounded-md border border-black/[.175] bg-white",
+      "relative flex min-w-0 flex-col break-words rounded-md border border-border bg-surface",
       className
     )}
     {...props}
@@ -28,7 +28,7 @@ export const CardTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHead
 );
 
 export const CardFooter = ({ className, ...props }: DivProps) => (
-  <div className={cn("border-t border-black/[.175] bg-black/[.03] px-4 py-2", className)} {...props} />
+  <div className={cn("border-t border-border bg-surface-muted px-4 py-2", className)} {...props} />
 );
 
 /* ---------- Badge ---------- */
@@ -40,7 +40,7 @@ const badgeVariants = {
   danger: "bg-danger text-white",
   warning: "bg-warning text-dark",
   info: "bg-info text-dark",
-  light: "bg-light text-dark",
+  light: "bg-light text-body",
   dark: "bg-dark text-white",
 } as const;
 
@@ -64,13 +64,13 @@ export const Badge = ({ variant = "secondary", pill = false, className, ...props
 /* ---------- Alert ---------- */
 
 const alertVariants = {
-  primary: "bg-[#cfe2ff] border-[#9ec5fe] text-[#052c65]",
-  secondary: "bg-[#e2e3e5] border-[#c4c8cb] text-[#2b2f32]",
-  success: "bg-[#d1e7dd] border-[#a3cfbb] text-[#0a3622]",
-  danger: "bg-[#f8d7da] border-[#f1aeb5] text-[#58151c]",
-  warning: "bg-[#fff3cd] border-[#ffe69c] text-[#664d03]",
-  info: "bg-[#cff4fc] border-[#9eeaf9] text-[#055160]",
-  light: "bg-[#fefefe] border-[#fdfdfe] text-[#636464]",
+  primary: "bg-primary-soft border-primary-soft-border text-primary-emphasis",
+  secondary: "bg-secondary-soft border-secondary-soft-border text-secondary-emphasis",
+  success: "bg-success-soft border-success-soft-border text-success-emphasis",
+  danger: "bg-danger-soft border-danger-soft-border text-danger-emphasis",
+  warning: "bg-warning-soft border-warning-soft-border text-warning-emphasis",
+  info: "bg-info-soft border-info-soft-border text-info-emphasis",
+  light: "bg-light-soft border-light-soft-border text-light-emphasis",
 } as const;
 
 export type AlertVariant = keyof typeof alertVariants;
@@ -89,9 +89,9 @@ export const Alert = ({
 /* ---------- Form controls ---------- */
 
 const controlBase =
-  "block w-full rounded-md border border-border bg-white px-3 py-1.5 text-base leading-normal text-body " +
+  "block w-full rounded-md border border-border bg-surface px-3 py-1.5 text-base leading-normal text-body " +
   "transition-[border-color,box-shadow] duration-150 placeholder:text-muted " +
-  "focus:border-[#86b7fe] focus:outline-none focus:ring-4 focus:ring-primary/25 " +
+  "focus:border-focus focus:outline-none focus:ring-4 focus:ring-primary/25 " +
   "disabled:bg-subtle disabled:opacity-100";
 
 export const controlClasses = (className?: string) => cn(controlBase, className);

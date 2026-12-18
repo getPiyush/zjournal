@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
-import { Button, Input, parsex } from "@zjournal/ui-library";
 import {
-  accordionBodyClasses,
-  accordionButtonClasses,
-  accordionChevronClasses,
-  accordionClasses,
-  accordionItemClasses,
-} from "../components/accordionStyles";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  Input,
+  parsex,
+} from "@zjournal/ui-library";
 import { getQnAsDB } from "../datastore/actions/QnAActions";
 import { useQnA } from "../datastore/contexts/QnAContext";
 import { applicationProperties } from "../ApplicationConstants";
@@ -56,12 +56,13 @@ export default function InterviewQA() {
     document.getElementById(`${hashId}_heading`)?.scrollIntoView?.({ block: "start" });
   }, [publishedQnas.length]);
 
-  const toggle = (itemId: string) => {
-    const opening = !openIds.includes(itemId);
-    setOpenIds((ids) => (opening ? [...ids, itemId] : ids.filter((id) => id !== itemId)));
+  // Radix reports the new set of open questions; the one just opened (if any) goes in the address.
+  const onOpenChange = (ids: string[]) => {
+    const opened = ids.find((id) => !openIds.includes(id));
+    setOpenIds(ids);
     // Keep the address shareable without adding a history entry per click.
     const { pathname, search } = window.location;
-    window.history.replaceState(null, "", opening ? `#${itemId}` : `${pathname}${search}`);
+    window.history.replaceState(null, "", opened ? `#${opened}` : `${pathname}${search}`);
   };
 
   const toggleAll = () =>
@@ -102,38 +103,18 @@ export default function InterviewQA() {
           {visibleQnas.length === 0 ? (
             <p className="text-muted">No questions match “{query.trim()}”.</p>
           ) : (
-            <div className={accordionClasses()} id="qnaAccordion">
-              {visibleQnas.map((qna) => {
-                const { itemId } = qna;
-                const open = openIds.includes(itemId);
-                return (
-                  <div className={accordionItemClasses} key={itemId}>
-                    <h5 className="mb-0" id={`${itemId}_heading`}>
-                      <button
-                        className={accordionButtonClasses(open)}
-                        type="button"
-                        aria-expanded={open}
-                        aria-controls={itemId}
-                        onClick={() => toggle(itemId)}
-                      >
-                        <span className="mr-2 font-semibold text-accent">{qna.number}.</span>
-                        {qna.question}
-                        <ChevronDown aria-hidden="true" className={accordionChevronClasses(open)} />
-                      </button>
-                    </h5>
-                    {/* Closed answers are hidden on screen, but every answer prints. */}
-                    <div
-                      id={itemId}
-                      className={open ? undefined : "hidden print:block"}
-                      role="region"
-                      aria-labelledby={`${itemId}_heading`}
-                    >
-                      <div className={accordionBodyClasses}>{parsex(qna.answer)}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <Accordion type="multiple" value={openIds} onValueChange={onOpenChange} id="qnaAccordion">
+              {visibleQnas.map((qna) => (
+                <AccordionItem value={qna.itemId} id={qna.itemId} key={qna.itemId}>
+                  <AccordionTrigger headingAs="h5" headingId={`${qna.itemId}_heading`}>
+                    <span className="font-semibold text-accent">{qna.number}.</span>
+                    {qna.question}
+                  </AccordionTrigger>
+                  {/* Closed answers are hidden on screen, but every answer prints. */}
+                  <AccordionContent printClosed>{parsex(qna.answer)}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           )}
         </>
       )}

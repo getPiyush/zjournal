@@ -1,70 +1,56 @@
-import { useEffect, useRef, useState } from "react";
-import { CircleCheck, TriangleAlert, X } from "lucide-react";
-import { cn } from "@zjournal/ui-library";
+import { useEffect, useState } from "react";
+import { CircleCheck, TriangleAlert } from "lucide-react";
+import { Toast, ToastClose, ToastDescription, ToastProvider, ToastViewport } from "@zjournal/ui-library";
 import { Notice, subscribe } from "../datastore/notifications";
 
-// Success messages fade on their own. Errors stay until dismissed, so they aren't missed.
+// Success messages fade on their own (Radix pauses the countdown while the pointer or focus is on
+// one). Errors stay until dismissed, so they aren't missed.
 const SUCCESS_TIMEOUT_MS = 4000;
 const MAX_VISIBLE = 4;
 
+// A closed notice stays in the list until the next one arrives, so Radix can play its exit.
+type ShownNotice = Notice & { open: boolean };
+
 export default function Toasts() {
-  const [notices, setNotices] = useState<Notice[]>([]);
-  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const [notices, setNotices] = useState<ShownNotice[]>([]);
 
-  const dismiss = (id: number) => {
-    clearTimeout(timers.current.get(id));
-    timers.current.delete(id);
-    setNotices((current) => current.filter((notice) => notice.id !== id));
-  };
+  const close = (id: number) =>
+    setNotices((current) => current.map((notice) => (notice.id === id ? { ...notice, open: false } : notice)));
 
-  useEffect(() => {
-    const pending = timers.current;
-    const unsubscribe = subscribe((notice) => {
-      setNotices((current) => [...current, notice].slice(-MAX_VISIBLE));
-      if (notice.kind === "success") {
-        pending.set(notice.id, setTimeout(() => dismiss(notice.id), SUCCESS_TIMEOUT_MS));
-      }
-    });
-    return () => {
-      unsubscribe();
-      pending.forEach(clearTimeout);
-      pending.clear();
-    };
-  }, []);
+  useEffect(
+    () =>
+      subscribe((notice) =>
+        setNotices((current) =>
+          [...current.filter(({ open }) => open), { ...notice, open: true }].slice(-MAX_VISIBLE)
+        )
+      ),
+    []
+  );
 
   return (
-    <div className="fixed top-0 right-0 z-[1090] flex flex-col gap-3 p-4">
-      {notices.map((notice) => (
-        <div
-          key={notice.id}
-          className={cn(
-            "w-[350px] max-w-full rounded-md text-sm text-white shadow-lg",
-            notice.kind === "success" ? "bg-success" : "bg-danger"
-          )}
-          role={notice.kind === "error" ? "alert" : "status"}
-          aria-live={notice.kind === "error" ? "assertive" : "polite"}
-          aria-atomic="true"
-        >
-          <div className="flex items-center">
-            <div className="flex-1 p-3">
-              {notice.kind === "success" ? (
-                <CircleCheck aria-hidden="true" className="mr-2 inline size-4 align-[-0.125em]" />
-              ) : (
-                <TriangleAlert aria-hidden="true" className="mr-2 inline size-4 align-[-0.125em]" />
-              )}
+    <ToastProvider swipeDirection="right" label="Notification">
+      {notices.map((notice) => {
+        const isError = notice.kind === "error";
+        const Icon = isError ? TriangleAlert : CircleCheck;
+        return (
+          <Toast
+            key={notice.id}
+            variant={isError ? "danger" : "success"}
+            // Errors interrupt a screen reader; successes wait their turn.
+            type={isError ? "foreground" : "background"}
+            duration={isError ? Infinity : SUCCESS_TIMEOUT_MS}
+            open={notice.open}
+            onOpenChange={(open) => !open && close(notice.id)}
+          >
+            <ToastDescription>
+              <Icon aria-hidden="true" className="mr-2 inline size-4 align-[-0.125em]" />
               {notice.message}
-            </div>
-            <button
-              type="button"
-              className="m-auto mr-2 inline-flex size-8 items-center justify-center rounded-md opacity-75 hover:opacity-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-              aria-label="Dismiss"
-              onClick={() => dismiss(notice.id)}
-            >
-              <X aria-hidden="true" className="size-5" />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
+            </ToastDescription>
+            <ToastClose />
+          </Toast>
+        );
+      })}
+      <ToastViewport label="Notifications ({hotkey})" />
+    </ToastProvider>
   );
 }

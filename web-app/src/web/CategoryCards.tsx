@@ -27,7 +27,7 @@ export default function CategoryCards({ categories }: { categories: string[] }) 
         <Link
           key={category}
           className={cn(
-            "category-card group relative flex h-full flex-col overflow-hidden rounded-md border border-black/[.175] bg-white text-inherit no-underline",
+            "category-card group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface text-inherit no-underline",
             "transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:text-inherit hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)]",
             "focus-visible:-translate-y-0.5 focus-visible:shadow-[0_4px_12px_rgba(0,0,0,0.12)] motion-reduce:transition-none"
           )}
