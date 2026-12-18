@@ -21,15 +21,31 @@ npm run build
 
 Components are styled with [Tailwind CSS v4](https://tailwindcss.com) utility classes, with
 [Radix UI](https://www.radix-ui.com) primitives for the interactive pieces (side sheets, the
-delete confirmation dialog, dropdown menus, tooltips) and [lucide-react](https://lucide.dev) for
+delete confirmation dialog, dropdown menus, tooltips, accordions, toasts) and [lucide-react](https://lucide.dev) for
 icons. There is no Bootstrap, Popper or styled-components dependency.
 
 - `src/ui/` holds the shared primitives (`Button`, `Card`, `Badge`, `Alert`, `Input`, `Select`,
-  `Check`, `Sheet`, `AlertDialog`, `DropdownMenu`, `Tooltip`, `cn`, …), all exported from the
-  package root so host apps can reuse them.
+  `Check`, `Sheet`, `AlertDialog`, `DropdownMenu`, `Tooltip`, `Accordion`, `Toast`, `ThemeMenu`,
+  `cn`, …), all exported from the package root so host apps can reuse them.
 - `src/styles/theme.css` is the design-token layer: Bootstrap-compatible breakpoints and colours,
   a light base reset, and a few custom utilities (`container`, `switch`, `select-chevron`). It
   also tells Tailwind to scan the library's sources (`@source`).
+
+### Colour tokens and dark mode
+
+Components use colours by role, never raw hex values: `bg-surface` (page, cards, inputs),
+`bg-surface-muted` (a set-off band), `text-body`, `text-muted`, `border-border`, `bg-subtle`
+(hover), `text-link`, `text-accent`, the solid action colours (`bg-primary`, `bg-danger`, …), and
+for alerts a soft trio per colour (`bg-danger-soft`, `border-danger-soft-border`,
+`text-danger-emphasis`).
+
+The page is dark while `<html>` has the `dark` class: theme.css gives the same tokens dark
+values there, so components need no `dark:` classes of their own (use `dark:` only for something
+the tokens can't express, like inverting a logo). `ThemeMenu` is a Light / Dark / System switch;
+`useTheme()` reads and sets the choice, which is kept in `localStorage` (`zjournal-theme`) and, on
+System, follows the OS setting live. To avoid a light flash before React loads, put
+`themeInitScript` in an inline `<script>` in the host page's `<head>` (web-app's `index.html` does,
+and a test keeps the copy in step). In Storybook, the toolbar's Theme switch shows any story dark.
 
 A host that runs Tailwind itself (like `web-app`) imports the theme after Tailwind, so its build
 generates the classes the library's components use:

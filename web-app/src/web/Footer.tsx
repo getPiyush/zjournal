@@ -11,7 +11,7 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-primary/25 bg-[#f8f8f8] py-4">
+    <footer className="mt-auto border-t border-primary/25 bg-surface-muted py-4">
       <div className="container flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-muted">
           &copy; {new Date().getFullYear()} {applicationProperties.author}

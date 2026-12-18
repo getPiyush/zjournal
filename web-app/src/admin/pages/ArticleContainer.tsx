@@ -126,7 +126,7 @@ export default function ArticleContainer({
             You have unsaved changes to this article from{" "}
             {new Date(restorable.savedAt).toLocaleString()}.
           </span>
-          <Button size="sm" className="border-warning bg-warning text-dark hover:border-[#ffca2c] hover:bg-[#ffca2c]" onClick={restoreDraft}>
+          <Button size="sm" className="border-warning bg-warning text-dark hover:border-warning-hover hover:bg-warning-hover" onClick={restoreDraft}>
             Restore unsaved changes
           </Button>
           <Button variant="outline-secondary" size="sm" onClick={discardDraft}>

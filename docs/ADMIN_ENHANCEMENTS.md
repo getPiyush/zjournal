@@ -120,6 +120,9 @@ Status legend: ⬜ todo · 🟡 in progress · ✅ done
 - ✅ **Feedback:** [Toasts.tsx](../web-app/src/admin/Toasts.tsx) shows a toast after every
   admin save, create and delete ("Article saved", "Changes saved", "Question deleted", …) and
   after any failed load or save. Successes fade after 4 seconds; errors stay until dismissed.
+  They're built on Radix Toast: the countdown pauses while the pointer or focus is on a notice,
+  notices can be swiped or Escaped away, F8 jumps to them, and errors are read out at once while
+  successes wait their turn.
   - ⬜ The Home template's "invalid article IDs" card is still its own fixed panel (bottom right).
   - ✅ The public Contact page shows an error when sending fails, and disables Submit while sending.
 - 🟡 **Articles:**

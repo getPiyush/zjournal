@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Search } from "lucide-react";
-import { Logo } from "@zjournal/ui-library";
+import { Logo, ThemeMenu } from "@zjournal/ui-library";
 import { updatePage } from "../datastore/actions/JournalActions";
 import { useJournal } from "../datastore/contexts/JournalContext";
 import { applicationProperties } from "../ApplicationConstants";
@@ -42,17 +42,21 @@ export default function Header() {
           subtext={`by ${applicationProperties.author}`}
           onClick={() => navigate("/web/home")}
         />
-        <button
-          className={`${navTogglerClasses} md:hidden`}
-          type="button"
-          aria-controls="navbarCollapse"
-          aria-expanded={menuOpen}
-          aria-label="Toggle navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          <Menu aria-hidden="true" className="size-6" />
-        </button>
-        <div className={`${menuOpen ? "block" : "hidden"} w-full md:flex md:w-auto md:justify-end`} id="navbarCollapse">
+        {/* Always in view: beside the menu button on narrow screens, after the links on wide ones. */}
+        <div className="flex items-center gap-1 md:order-last md:ml-2">
+          <ThemeMenu />
+          <button
+            className={`${navTogglerClasses} md:hidden`}
+            type="button"
+            aria-controls="navbarCollapse"
+            aria-expanded={menuOpen}
+            aria-label="Toggle navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Menu aria-hidden="true" className="size-6" />
+          </button>
+        </div>
+        <div className={`${menuOpen ? "block" : "hidden"} w-full md:ml-auto md:flex md:w-auto md:justify-end`} id="navbarCollapse">
           <ul className="m-0 mb-2 flex list-none flex-col p-0 md:mb-0 md:flex-row">
             {links.map(({ to, label, icon }) => (
               <li key={to}>

@@ -27,7 +27,7 @@ export const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
         ref={ref}
         aria-describedby={undefined}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-[400px] max-w-full flex-col bg-white bg-clip-padding text-body shadow-xl outline-none",
+          "fixed inset-y-0 right-0 z-50 flex w-[400px] max-w-full flex-col bg-surface bg-clip-padding text-body shadow-xl outline-none",
           "data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out motion-reduce:animate-none print:hidden",
           className
         )}
@@ -69,7 +69,7 @@ export const AlertDialogContent = ({
 }) => (
   <AlertDialogPrimitive.Portal>
     <AlertDialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50 data-[state=open]:animate-fade-in motion-reduce:animate-none" />
-    <AlertDialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-1rem)] max-w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white text-body shadow-[0_12px_40px_rgba(0,0,0,0.25)] outline-none data-[state=open]:animate-pop-in motion-reduce:animate-none">
+    <AlertDialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-1rem)] max-w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface text-body shadow-[0_12px_40px_rgba(0,0,0,0.25)] outline-none data-[state=open]:animate-pop-in motion-reduce:animate-none">
       <div className="p-4">
         <AlertDialogPrimitive.Title className="mb-0 text-xl leading-normal">{title}</AlertDialogPrimitive.Title>
       </div>
@@ -104,7 +104,7 @@ export const DropdownMenuContent = React.forwardRef<
       sideOffset={sideOffset}
       align={align}
       className={cn(
-        "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-40 overflow-y-auto rounded-md border border-black/[.15] bg-white py-2 text-body shadow-lg",
+        "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-40 overflow-y-auto rounded-md border border-border bg-surface py-2 text-body shadow-lg",
         className
       )}
       {...props}

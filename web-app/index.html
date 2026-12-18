@@ -7,6 +7,9 @@
   <meta name="description" content="zJournal - A content editing tool to start your own journal quickly" />
   <meta name="author" content="Piyush Praharaj" />
   <title>zJournal - Loading ...</title>
+  <!-- Apply the saved light/dark theme before the first paint, so a dark page doesn't flash white.
+       Must match themeInitScript in @zjournal/ui-library (themeInitScript.test.ts checks). -->
+  <script>(function(){try{var p=localStorage.getItem("zjournal-theme");if(p!=="light"&&p!=="dark")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(p==="dark")document.documentElement.classList.add("dark")}catch(e){}})();</script>
 
 
   <!-- Favicons -->
@@ -26,7 +29,8 @@
   <link rel="manifest" href="/images/favicons/manifest.json">
   <meta name="msapplication-TileColor" content="#ffffff">
   <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#212529" media="(prefers-color-scheme: dark)">
 
 
 </head>

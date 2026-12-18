@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 
 jest.mock("../datastore/actions/QnAActions", () => ({
   getQnAsDB: jest.fn(),
@@ -35,8 +35,11 @@ const qna = (id: string, question: string, published = true) => ({
 
 const loaded = (...value: any[]) => ({ type: "get_qnas_success", value });
 
-const questionButtons = () =>
-  screen.getAllByRole("button").filter((b) => b.getAttribute("aria-controls")?.startsWith("qna_"));
+// The question rows' buttons, in page order.
+const questionButtons = () => within(document.getElementById("qnaAccordion")!).getAllByRole("button");
+
+// The answer panel of the question with this address id (qna_1, qna_2, …).
+const answerPanel = (itemId: string) => document.getElementById(itemId)!.querySelector('[role="region"]')!;
 
 describe("InterviewQA", () => {
   beforeEach(() => window.history.replaceState(null, "", "/"));
@@ -61,7 +64,8 @@ describe("InterviewQA", () => {
     await screen.findByText("Oldest?");
     const buttons = questionButtons();
     expect(buttons.map((b) => b.textContent)).toEqual(["1.Oldest?", "2.Newest?"]);
-    expect(buttons[0]).toHaveAttribute("aria-controls", "qna_1");
+    // Each question has an address id to link to.
+    expect(document.getElementById("qna_1")).toContainElement(buttons[0]);
     expect(screen.queryByText(/Draft\?/)).toBeNull();
   });
 
@@ -75,8 +79,11 @@ describe("InterviewQA", () => {
     fireEvent.click(first);
     expect(first).toHaveAttribute("aria-expanded", "true");
     expect(second).toHaveAttribute("aria-expanded", "false");
-    expect(document.getElementById("qna_1")).not.toHaveClass("hidden");
-    expect(document.getElementById("qna_2")).toHaveClass("hidden");
+    expect(answerPanel("qna_1")).toHaveAttribute("data-state", "open");
+    expect(answerPanel("qna_2")).toHaveAttribute("data-state", "closed");
+    // A closed answer stays in the page, hidden on screen, so that printing shows every answer.
+    expect(answerPanel("qna_2")).toHaveTextContent("Answer to Second?");
+    expect(answerPanel("qna_2")).toHaveClass("data-[state=closed]:hidden", "print:block!");
     expect(window.location.hash).toBe("#qna_1");
 
     fireEvent.click(first);

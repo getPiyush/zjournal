@@ -40,8 +40,8 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1 }: Pagi
       "group-first:ml-0 group-first:rounded-l-md group-last:rounded-r-md",
       "focus-visible:relative focus-visible:z-[3] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25",
       state === "active" && "relative z-[2] border-primary bg-primary text-white",
-      state === "disabled" && "pointer-events-none bg-white text-muted",
-      state === "default" && "bg-white text-link hover:bg-subtle hover:text-link-hover"
+      state === "disabled" && "pointer-events-none bg-surface text-muted",
+      state === "default" && "bg-surface text-link hover:bg-subtle hover:text-link-hover"
     );
 
   return (

@@ -11,7 +11,8 @@ const variants = {
   light: "bg-light border-light text-body hover:bg-subtle hover:border-subtle",
   "outline-primary": "border-primary text-primary hover:bg-primary hover:text-white",
   "outline-secondary": "border-secondary text-secondary hover:bg-secondary hover:text-white",
-  "outline-dark": "border-dark text-dark hover:bg-dark hover:text-white",
+  // Follows the text colour, so it reads on both the light and the dark page.
+  "outline-dark": "border-body text-body hover:bg-body hover:text-surface",
   "outline-danger": "border-danger text-danger hover:bg-danger hover:text-white",
   link: "border-transparent text-link underline hover:text-link-hover",
   ghost: "border-transparent text-inherit hover:bg-subtle",

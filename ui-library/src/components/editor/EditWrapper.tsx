@@ -57,7 +57,7 @@ export default function EditWrapper({
       draggable={draggable}
       data-drop-position={dropPosition ?? undefined}
       className={cn(
-        "relative hover:border hover:border-[#edb24d] hover:bg-[#d4e4e4] hover:p-2",
+        "relative hover:border hover:border-highlight-border hover:bg-highlight hover:p-2",
         draggable && "cursor-grab active:cursor-grabbing",
         dragging && "opacity-40",
         // A blue bar where the dragged component would land.

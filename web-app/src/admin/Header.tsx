@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { LogOut, Menu } from "lucide-react";
-import { ConfirmationButton } from "@zjournal/ui-library";
+import { ConfirmationButton, ThemeMenu } from "@zjournal/ui-library";
 import { navBarClasses, navLinkClasses, navTogglerClasses } from "../components/navStyles";
 
 type HeaderProps = {
@@ -24,20 +24,24 @@ export default function Header({ onLogout, userEmail }: HeaderProps) {
 
   return (
     <nav className={navBarClasses}>
-      <a className="mr-4 flex items-center py-1 text-xl text-black/90 no-underline hover:text-black/90" href="#">
+      <a className="mr-4 flex items-center py-1 text-xl text-body no-underline hover:text-body" href="#">
         <img width="50px" className="p-2" src="/images/zjournal_logo.png" alt="" />
         Admin Panel
       </a>
-      <button
-        className={`${navTogglerClasses} lg:hidden`}
-        type="button"
-        aria-controls="navbarNav"
-        aria-expanded={menuOpen}
-        aria-label="Toggle navigation"
-        onClick={() => setMenuOpen(!menuOpen)}
-      >
-        <Menu aria-hidden="true" className="size-6" />
-      </button>
+      {/* Always in view: beside the menu button on narrow screens, at the far end on wide ones. */}
+      <div className="flex items-center gap-1 lg:order-last lg:ml-2">
+        <ThemeMenu />
+        <button
+          className={`${navTogglerClasses} lg:hidden`}
+          type="button"
+          aria-controls="navbarNav"
+          aria-expanded={menuOpen}
+          aria-label="Toggle navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Menu aria-hidden="true" className="size-6" />
+        </button>
+      </div>
       <div
         className={`${menuOpen ? "flex" : "hidden"} w-full flex-col items-start lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:justify-between`}
         id="navbarNav"

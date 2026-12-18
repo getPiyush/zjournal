@@ -34,8 +34,34 @@ export {
   DropdownMenuContent,
   DropdownMenuItem,
   Tooltip,
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+  ToastProvider,
+  ToastViewport,
+  Toast,
+  ToastTitle,
+  ToastDescription,
+  ToastClose,
+  ThemeMenu,
+  useTheme,
+  applyTheme,
+  readThemePreference,
+  resolveTheme,
+  setThemePreference,
+  themeInitScript,
+  THEME_STORAGE_KEY,
 } from "./ui";
-export type { ButtonProps, ButtonVariant, ButtonSize, BadgeProps, AlertVariant } from "./ui";
+export type {
+  ButtonProps,
+  ButtonVariant,
+  ButtonSize,
+  BadgeProps,
+  AlertVariant,
+  ToastVariant,
+  ThemePreference,
+} from "./ui";
 
 export { Logo } from './components/Logo';
 export { Spinner } from './components/Spinner';
