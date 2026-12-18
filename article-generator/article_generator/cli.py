@@ -10,6 +10,7 @@ from typing import Optional, Sequence
 from .category_map import count_invalid, load_categorized_websites, update_site_status
 from .db_profile import DbProfile
 from .dedupe import extract_urls_from_articles_file, load_seen_urls, save_seen_urls
+from .generation_log import DEFAULT_LOG_FILE, record_run
 from .pipeline import parse_websites, run
 
 
@@ -87,6 +88,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable duplicate avoidance against --seen-file, --db, and an existing --output file.",
     )
+    parser.add_argument(
+        "--log-file",
+        type=Path,
+        default=DEFAULT_LOG_FILE,
+        help="Records each run's date and the articles it generated, by category, for the admin "
+             "panel's generation history (default: ./generation_log.json).",
+    )
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable info-level logging.")
     return parser
 
@@ -94,6 +102,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
+
+    # Checked up front: failing after the scrape would already have recorded the new articles in
+    # --seen-file, so later runs would skip them even though they were never written anywhere.
+    if args.append and not args.db:
+        print("--append requires --db to point at the db.json to update.", file=sys.stderr)
+        return 1
 
     site_categories = None
     site_names = None
@@ -157,12 +171,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"Updated {args.categories_file} ({changed} \"invalid\" flag(s) added/cleared).")
 
     if not articles:
+        record_run(args.log_file, [], args.db if args.append else args.output)
         return 0
 
     if args.append:
-        if not args.db:
-            print("--append requires --db to point at the db.json to update.", file=sys.stderr)
-            return 1
         db = json.loads(args.db.read_text()) if args.db.exists() else {"articles": []}
         db.setdefault("articles", []).extend(articles)
         args.db.write_text(json.dumps(db, indent=2, ensure_ascii=False) + "\n")
@@ -172,5 +184,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         existing.setdefault("articles", []).extend(articles)
         args.output.write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n")
         print(f"Wrote {len(articles)} new article(s) to {args.output} (total {len(existing['articles'])}).")
+
+    # After the write, so the log never lists articles that didn't make it into a file.
+    record_run(args.log_file, articles, args.db if args.append else args.output)
 
     return 0

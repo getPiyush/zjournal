@@ -1,0 +1,294 @@
+{
+  "invocation": {
+    "cwd": "article-generator",
+    "python": ".venv/bin/python"
+  },
+  "commands": [
+    {
+      "id": "generate",
+      "label": "Generate articles",
+      "description": "Browse websites in parallel and generate zJournal-shaped article JSON entries.",
+      "module": "article_generator",
+      "exactlyOne": [
+        [
+          "websites",
+          "categories_file"
+        ]
+      ],
+      "options": [
+        {
+          "key": "websites",
+          "flag": "--websites",
+          "type": "string",
+          "label": "Websites",
+          "description": "Comma/space/newline separated list of website URLs to browse. If omitted (and --categories-file isn't used), you'll be prompted for it.",
+          "default": null,
+          "required": false,
+          "multiline": true
+        },
+        {
+          "key": "categories_file",
+          "flag": "--categories-file",
+          "type": "path",
+          "label": "Categories file",
+          "description": "Path to a websites-by-category JSON file (see websites_by_category.json). Takes precedence over --websites; articles are tagged with each site's known category instead of being auto-classified.",
+          "default": null,
+          "required": false
+        },
+        {
+          "key": "categories",
+          "flag": "--categories",
+          "type": "string",
+          "label": "Categories",
+          "description": "With --categories-file, only browse these comma-separated category ids (default: all categories in the file).",
+          "default": null,
+          "required": false,
+          "requires": [
+            "categories_file"
+          ]
+        },
+        {
+          "key": "sites_per_category",
+          "flag": "--sites-per-category",
+          "type": "integer",
+          "label": "Sites per category",
+          "description": "With --categories-file, cap how many sites per category to browse (default: all).",
+          "default": null,
+          "required": false,
+          "min": 1,
+          "requires": [
+            "categories_file"
+          ]
+        },
+        {
+          "key": "retry_invalid",
+          "flag": "--retry-invalid",
+          "type": "boolean",
+          "label": "Retry invalid",
+          "description": "With --categories-file, also (re-)browse sites already marked \"invalid\" instead of skipping them.",
+          "default": false,
+          "required": false,
+          "requires": [
+            "categories_file"
+          ]
+        },
+        {
+          "key": "db",
+          "flag": "--db",
+          "type": "path",
+          "label": "Database (db.json)",
+          "description": "Existing db.json to analyze (categories/authors/id style) and, with --append, write into.",
+          "default": null,
+          "required": false
+        },
+        {
+          "key": "append",
+          "flag": "--append",
+          "type": "boolean",
+          "label": "Append into database",
+          "description": "Append generated articles into --db instead of writing a separate --output file.",
+          "default": false,
+          "required": false,
+          "requires": [
+            "db"
+          ]
+        },
+        {
+          "key": "output",
+          "flag": "--output",
+          "type": "path",
+          "label": "Output",
+          "description": "Where to write generated articles when not using --append (default: ./generated_articles.json).",
+          "default": "generated_articles.json",
+          "required": false,
+          "conflicts": [
+            "append"
+          ]
+        },
+        {
+          "key": "author",
+          "flag": "--author",
+          "type": "string",
+          "label": "Fallback author",
+          "description": "Fallback author name for articles with no detected byline (default: the website's name, e.g. 'Hackaday').",
+          "default": null,
+          "required": false
+        },
+        {
+          "key": "max_per_site",
+          "flag": "--max-per-site",
+          "type": "integer",
+          "label": "Max per site",
+          "description": "Max articles to pull per website (default: 5).",
+          "default": 5,
+          "required": false,
+          "min": 1
+        },
+        {
+          "key": "workers",
+          "flag": "--workers",
+          "type": "integer",
+          "label": "Workers",
+          "description": "Parallel worker threads (default: 6).",
+          "default": 6,
+          "required": false,
+          "min": 1
+        },
+        {
+          "key": "delay",
+          "flag": "--delay",
+          "type": "number",
+          "label": "Delay (seconds)",
+          "description": "Polite per-domain delay in seconds (default: 0.5).",
+          "default": 0.5,
+          "required": false,
+          "min": 0
+        },
+        {
+          "key": "seen_file",
+          "flag": "--seen-file",
+          "type": "path",
+          "label": "Seen file",
+          "description": "Tracks article URLs already generated across runs, so a re-run doesn't regenerate the same articles (default: ./seen_urls.json).",
+          "default": "seen_urls.json",
+          "required": false
+        },
+        {
+          "key": "no_dedupe",
+          "flag": "--no-dedupe",
+          "type": "boolean",
+          "label": "Disable duplicate avoidance",
+          "description": "Disable duplicate avoidance against --seen-file, --db, and an existing --output file.",
+          "default": false,
+          "required": false
+        },
+        {
+          "key": "log_file",
+          "flag": "--log-file",
+          "type": "path",
+          "label": "Generation log",
+          "description": "Records each run's date and the articles it generated, by category, for the admin panel's generation history (default: ./generation_log.json).",
+          "default": "generation_log.json",
+          "required": false
+        },
+        {
+          "key": "verbose",
+          "flag": "--verbose",
+          "type": "boolean",
+          "label": "Verbose",
+          "description": "Enable info-level logging.",
+          "default": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "migrate",
+      "label": "Migrate into db.json",
+      "description": "Merge a generated_articles.json batch into a zJournal db.json: adds new articles, updates journal.categories, and rebuilds journal.templateData with a fresh random selection.",
+      "module": "article_generator.migrate",
+      "exactlyOne": [],
+      "options": [
+        {
+          "key": "db",
+          "flag": "--db",
+          "type": "path",
+          "label": "Database (db.json)",
+          "description": "Target db.json to update in place.",
+          "default": null,
+          "required": true
+        },
+        {
+          "key": "input",
+          "flag": "--input",
+          "type": "path",
+          "label": "Input batch",
+          "description": "generated_articles.json to migrate in (default: ./generated_articles.json).",
+          "default": "generated_articles.json",
+          "required": false
+        },
+        {
+          "key": "template_shape",
+          "flag": "--template-shape",
+          "type": "string",
+          "label": "Template shape",
+          "description": "Comma-separated row widths for journal.templateData (default: 1,1,2,3 — a single hero article, then rows of 1/2/3, matching the existing db.json convention). The first number must be 1 for the homepage to show a hero article.",
+          "default": "1,1,2,3",
+          "required": false,
+          "pattern": "1(,[1-9][0-9]*)*",
+          "patternHint": "Comma-separated row widths starting with 1, e.g. 1,1,2,3"
+        },
+        {
+          "key": "seed",
+          "flag": "--seed",
+          "type": "integer",
+          "label": "Seed",
+          "description": "Random seed, for reproducible template picks (default: random).",
+          "default": null,
+          "required": false
+        },
+        {
+          "key": "dry_run",
+          "flag": "--dry-run",
+          "type": "boolean",
+          "label": "Dry run",
+          "description": "Report what would change without writing --db.",
+          "default": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "label": "Sync backends",
+      "description": "Copy the `articles` array, journal.categories and journal.templateData from one db.json into one or more others (the rest of journal, contacts and qna are left untouched in every target).",
+      "module": "article_generator.sync_db",
+      "exactlyOne": [],
+      "options": [
+        {
+          "key": "source",
+          "flag": "--source",
+          "type": "enum",
+          "label": "Source",
+          "description": "Source db.json: a known backend name (java/node/php/python) or an explicit path. Its `articles` array, journal.categories and journal.templateData are copied into every target. Default: python.",
+          "default": "python",
+          "required": false,
+          "choices": [
+            "java",
+            "node",
+            "php",
+            "python"
+          ]
+        },
+        {
+          "key": "targets",
+          "flag": "--targets",
+          "type": "multiEnum",
+          "label": "Targets",
+          "description": "Target db.json(s) to sync articles into: known backend names or explicit paths. Default: java node php.",
+          "default": [
+            "java",
+            "node",
+            "php"
+          ],
+          "required": false,
+          "choices": [
+            "java",
+            "node",
+            "php",
+            "python"
+          ]
+        },
+        {
+          "key": "dry_run",
+          "flag": "--dry-run",
+          "type": "boolean",
+          "label": "Dry run",
+          "description": "Report what would change without writing any target file.",
+          "default": false,
+          "required": false
+        }
+      ]
+    }
+  ]
+}

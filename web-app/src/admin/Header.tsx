@@ -15,6 +15,7 @@ const links = [
   { to: "/admin/editor", label: "Editor" },
   { to: "/admin/contacts", label: "Contacts" },
   { to: "/admin/purge", label: "Purge" },
+  { to: "/admin/generator", label: "Article Generator" },
 ];
 
 export default function Header({ onLogout, userEmail }: HeaderProps) {

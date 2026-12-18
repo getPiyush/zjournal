@@ -5,3 +5,5 @@ venv/
 *.egg-info/
 generated_articles.json
 seen_urls.json
+generation_log.json
+uploads/

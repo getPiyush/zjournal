@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-// Runs web-app + an API backend + analytics together, in dev mode.
+// Runs web-app + an API backend + analytics + the article generator's server together, in dev mode.
 // Usage: npm run dev -- --backend=node|php|java|python [--host]
 const { spawn } = require("child_process");
 const { backendCommand, parseFlags } = require("./lib/backends");
@@ -22,6 +22,7 @@ const commands = [
   `npm run ${host ? "start:host" : "start"} --workspace=web-app`,
   `npm run server -- ${serverFlags}`,
   `npm run ${host ? "analytics:dev:host" : "analytics:dev"}`,
+  `npm run article-generator:server${host ? " -- --host" : ""}`,
 ];
 
 const child = spawn("npx", ["concurrently", ...commands], { stdio: "inherit" });

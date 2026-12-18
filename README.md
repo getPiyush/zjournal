@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the React app and the local JSON-server API together (via `concurrently`).
+`npm run dev` starts the React app, the local JSON-server API, analytics and the article generator's server together (via `concurrently`). The generator server needs its Python environment set up once (see "Using the Generator UI").
 
 | Module | URL |
 | ------ | ------ |
@@ -122,8 +122,8 @@ script name.
 
 | Script | What it does |
 | --- | --- |
-| `npm start` / `npm run dev` | Starts `web-app` (port 80) + `server/node` + the [analytics](analytics/README.md) service, all in dev mode, together — identical scripts, `start` is just the npm-idiomatic name |
-| `npm start -- --host` | Same, with `web-app` and analytics bound to `0.0.0.0` so other devices on the LAN can reach them — `web-app` runs on port 3000 instead of 80 here, since binding a privileged port needs elevated permissions even on `0.0.0.0` |
+| `npm start` / `npm run dev` | Starts `web-app` (port 80) + `server/node` + the [analytics](analytics/README.md) service + the article generator's server (port 4500), all in dev mode, together — identical scripts, `start` is just the npm-idiomatic name |
+| `npm start -- --host` | Same, with `web-app`, analytics and the generator server bound to `0.0.0.0` so other devices on the LAN can reach them — `web-app` runs on port 3000 instead of 80 here, since binding a privileged port needs elevated permissions even on `0.0.0.0` |
 | `npm start -- --backend=php\|java\|python` | Same as `start`, against the PHP/Java/Python API server instead of Node |
 | `npm start -- --backend=php\|java\|python --host` | Host-bound (`0.0.0.0`) variant of the above — also binds the PHP/Java/Python server itself, since (unlike the Node server) those default to localhost-only |
 | `npm run start --workspace=web-app` / `npm run start:host --workspace=web-app` | Starts only `web-app`, without the API server or analytics — port 80 localhost-only, or port 3000 bound to `0.0.0.0` |
@@ -135,10 +135,13 @@ script name.
 | `npm run server -- --backend=python` / `--backend=python --host` | Starts the Python API server with auto-reload (`uvicorn --reload` in `server/python`), localhost-only or bound to `0.0.0.0` |
 | `npm run server -- --backend=python --prod` | Starts the Python API server without auto-reload |
 | `npm run build` | Builds `ui-library` (web-app imports its `dist/`), then the production build of `web-app` |
-| `npm run prod` | Runs the production build's server + the Node API server in production mode, together |
+| `npm run prod` | Runs the production build's server + the Node API server + the article generator's server in production mode, together |
 | `npm run prod -- --backend=java\|python` | Same, against the Java/Python API server's production mode instead of Node |
-| `npm run stop` | Kills anything listening on the ports any of the above use (web-app, all four API backends, analytics, module federation dev servers) |
+| `npm run stop` | Kills anything listening on the ports any of the above use (web-app, all four API backends, analytics, the article generator's server, module federation dev servers) |
 | `npm test` | Runs `web-app`'s test suite |
+| `npm run article-generator:server` | Starts the article generator's server (port 4500, localhost only; `-- --host` binds `0.0.0.0`) for the admin panel's **Article Generator** page. Dev mode unless `ZJOURNAL_ENV` says otherwise. `npm run dev` / `npm run prod` already start it |
+| `npm run article-generator:server:prod` | Same, in production mode: refuses to start unless `ZJOURNAL_GOOGLE_CLIENT_ID` and `ZJOURNAL_ADMIN_EMAILS` are set |
+| `npm run test:generator` | Runs the article generator's tests (CLI and server) |
 | `npm run analytics:dev` / `npm run analytics:start` | Starts the standalone [analytics](analytics/README.md) service on its own (port 4400, localhost only) in dev/watch or production mode |
 | `npm run analytics:dev:host` / `npm run analytics:start:host` | Same, bound to `0.0.0.0` so other devices on the LAN can reach it |
 
@@ -190,7 +193,7 @@ Public routes live under `/web/*`:
 
 ### Admin panel
 
-Navigate to `/admin` (redirects to `/admin/categories`). The nav bar exposes five sections:
+Navigate to `/admin` (redirects to `/admin/categories`). The nav bar exposes six sections:
 
 **Categories** — the default landing page. Lists all articles, filterable by category (dropdown) and free-text search, sortable by newest/oldest/title. Click an article's edit icon to open it in the **Editor**.
 
@@ -209,6 +212,27 @@ The same ranking/layout is also available as a standalone script, `npm run templ
 **Contacts** (`/admin/contacts`) — view messages submitted through the public Contact Us form.
 
 **Purge** (`/admin/purge`) — articles are soft-deleted first (`deleteFlag: true`) rather than removed immediately; this page lists them and lets you permanently purge each one, with a confirmation prompt since the action can't be undone.
+
+**Article Generator** (`/admin/generator`) — runs the [article generator](article-generator/README.md) commands from the browser. See below.
+
+#### Using the Generator UI
+
+The page talks to the article generator's own small server, which lives in `article-generator/` and runs the real CLI. `npm run dev` (and `npm run prod`) start it with the rest of the app. Its Python environment needs setting up once:
+
+```sh
+cd article-generator && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+npm run article-generator:server     # only to run it on its own: http://localhost:4500
+```
+
+The web-app finds it at `<page host>:4500` (override with `REACT_APP_GENERATOR_URL`). If it isn't running, the page tells you so.
+
+1. Pick a command: **Generate articles** (`python -m article_generator`), **Migrate into db.json** (`article_generator.migrate`), or **Sync backends** (`article_generator.sync_db`).
+2. Fill in the options. For **Generate articles**, **Upload websites JSON** is the quick way in: pick a websites-by-category file (like `article-generator/websites_by_category.json`) from your computer. It's checked first, and a file that isn't JSON, is over 1 MB, or doesn't match the format (a missing `categoryId`, a site without an `http(s)` URL, a site listed twice, ...) is refused with a list of every problem and where it is. A valid file is saved on the generator server as `article-generator/uploads/<name>.json` (not committed), since the CLI reads the file from disk. The page then previews the run: which sites it browses in each category (sites marked invalid are skipped), the most articles it can create, where they go, and the exact command. Your other settings in the form, such as max per site or the database, still apply. **Run generator** starts it; **Cancel** doesn't.
+3. **Command preview** shows the exact command the options run, from the repo root. **Copy** puts it on the clipboard so you can run it in a terminal instead.
+4. **Run** starts it. One run at a time. The log streams in as it runs (stderr is highlighted), then the page shows the exit code and how long it took. A generate or migrate run lists the new articles and the file they went to. When that file is a backend's `db.json`, they link to the editor. A running Node, Java or Python backend keeps `db.json` in memory, so restart it to see the articles. Until then, a save from the admin panel can overwrite them.
+5. **Recent runs** keeps your last 10 runs in this browser. **Use these options** loads one back into the form.
+
+The server takes the same admin sign-in as the API backends: set `ZJOURNAL_GOOGLE_CLIENT_ID` and `ZJOURNAL_ADMIN_EMAILS` when you start it. Without them it only starts with `ZJOURNAL_ENV=development` (the npm script's default), and then anyone who can reach it can run the generator. Path options must be `.json` files inside this repository. See [article-generator/README.md](article-generator/README.md#generator-server) for the API.
 
 ## Data model
 

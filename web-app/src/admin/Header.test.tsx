@@ -16,6 +16,18 @@ describe("admin Header", () => {
     expect(screen.getByRole("link", { name: "Categories" })).not.toHaveAttribute("aria-current");
   });
 
+  test("links to the Article Generator page", () => {
+    render(
+      <MemoryRouter initialEntries={["/admin/generator"]}>
+        <Header onLogout={jest.fn()} />
+      </MemoryRouter>
+    );
+
+    const link = screen.getByRole("link", { name: "Article Generator" });
+    expect(link).toHaveAttribute("href", "/admin/generator");
+    expect(link).toHaveAttribute("aria-current", "page");
+  });
+
   test("confirms and calls onLogout", async () => {
     const onLogout = jest.fn();
     render(

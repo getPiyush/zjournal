@@ -26,7 +26,7 @@
   },
   "scripts": {
     "install:all": "npm install && npm install --prefix patrikaz && npm install --prefix analytics && npm run server:java:build",
-    "stop": "lsof -ti :80,3000,3001,3002,4400,8080 | xargs kill -9 2>/dev/null; echo 'Stopped all zjournal servers (web-app, node/php/java/python backend, analytics, module federation)'",
+    "stop": "lsof -ti :80,3000,3001,3002,4400,4500,8080 | xargs kill -9 2>/dev/null; echo 'Stopped all zjournal servers (web-app, node/php/java/python backend, analytics, article generator, module federation)'",
     "patrikaz": "npm run --prefix patrikaz",
     "analytics": "npm run --prefix analytics",
     "analytics:dev": "npm run dev --prefix analytics",
@@ -48,6 +48,9 @@
     "prod": "node scripts/prod.js",
     "template:auto-generate": "python3 scripts/auto_generate_template.py",
     "article-generator": "cd article-generator && .venv/bin/python -m article_generator --categories-file websites_by_category.json --db ../server/python/db.json",
-    "article-generator:sync": "cd article-generator && .venv/bin/python -m article_generator.sync_db"
+    "article-generator:sync": "cd article-generator && .venv/bin/python -m article_generator.sync_db",
+    "article-generator:server": "cd article-generator && ZJOURNAL_ENV=${ZJOURNAL_ENV:-development} .venv/bin/python -m article_generator.server",
+    "article-generator:server:prod": "cd article-generator && ZJOURNAL_ENV=${ZJOURNAL_ENV:-production} .venv/bin/python -m article_generator.server",
+    "test:generator": "cd article-generator && .venv/bin/python -m unittest discover -s tests"
   }
 }

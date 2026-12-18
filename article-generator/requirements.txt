@@ -1,3 +1,7 @@
 requests>=2.31
 beautifulsoup4>=4.12
 python-dateutil>=2.9
+# The generator server behind the admin panel's Article Generator page (article_generator/server):
+fastapi>=0.115
+uvicorn>=0.32
+PyJWT[crypto]>=2.8

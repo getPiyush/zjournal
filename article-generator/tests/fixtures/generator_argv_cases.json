@@ -1,0 +1,81 @@
+{
+  "_comment": "Option values -> the argv the generator server runs. Shared by article-generator/tests/test_server.py (validation.to_argv) and web-app's toArgs tests, so the admin page's command preview can't drift from what actually runs.",
+  "cases": [
+    {
+      "name": "only what's set is passed",
+      "command": "generate",
+      "options": { "websites": "https://a.com, https://b.com" },
+      "argv": ["--websites=https://a.com, https://b.com"]
+    },
+    {
+      "name": "empty, blank, false and null values are left to the command's defaults",
+      "command": "generate",
+      "options": { "websites": " x.com ", "author": "", "output": "   ", "verbose": false, "workers": null },
+      "argv": ["--websites=x.com"]
+    },
+    {
+      "name": "every generate option, in spec order",
+      "command": "generate",
+      "options": {
+        "verbose": true,
+        "no_dedupe": true,
+        "seen_file": "seen_urls.json",
+        "delay": 0.25,
+        "workers": 16,
+        "max_per_site": 8,
+        "author": "News Desk",
+        "append": true,
+        "db": "../server/python/db.json",
+        "retry_invalid": true,
+        "sites_per_category": 2,
+        "categories": "Space, Software Development",
+        "categories_file": "websites_by_category.json"
+      },
+      "argv": [
+        "--categories-file=websites_by_category.json",
+        "--categories=Space, Software Development",
+        "--sites-per-category=2",
+        "--retry-invalid",
+        "--db=../server/python/db.json",
+        "--append",
+        "--author=News Desk",
+        "--max-per-site=8",
+        "--workers=16",
+        "--delay=0.25",
+        "--seen-file=seen_urls.json",
+        "--no-dedupe",
+        "--verbose"
+      ]
+    },
+    {
+      "name": "whole-number floats are spelled like JavaScript does, and dash-leading values stay values",
+      "command": "generate",
+      "options": { "websites": "a.com", "delay": 2.0, "author": "-x", "output": "out.json" },
+      "argv": ["--websites=a.com", "--output=out.json", "--author=-x", "--delay=2"]
+    },
+    {
+      "name": "multi-line websites",
+      "command": "generate",
+      "options": { "websites": "a.com\nb.com" },
+      "argv": ["--websites=a.com\nb.com"]
+    },
+    {
+      "name": "every migrate option",
+      "command": "migrate",
+      "options": { "db": "../server/python/db.json", "input": "generated_articles.json", "template_shape": "1,2,3", "seed": 7, "dry_run": true },
+      "argv": ["--db=../server/python/db.json", "--input=generated_articles.json", "--template-shape=1,2,3", "--seed=7", "--dry-run"]
+    },
+    {
+      "name": "every sync option; a list option is its flag followed by each value",
+      "command": "sync",
+      "options": { "source": "node", "targets": ["java", "php"], "dry_run": true },
+      "argv": ["--source=node", "--targets", "java", "php", "--dry-run"]
+    },
+    {
+      "name": "an empty list is left to the default",
+      "command": "sync",
+      "options": { "source": "python", "targets": [] },
+      "argv": ["--source=python"]
+    }
+  ]
+}
